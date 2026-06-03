@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinci De Dago — Photo Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-base:#1A1A20;
+  --bg-page:#22222A;
+  --bg-panel:#2A2A34;
+  --bg-nav:#1C1C24;
+  --bg-card:#303040;
+  --bg-hover:#383848;
+  --bg-active:#424258;
+  --border:rgba(255,255,255,0.06);
+  --border-md:rgba(255,255,255,0.10);
+  --border-str:rgba(255,255,255,0.16);
+  --text-1:#EDE8E0;
+  --text-2:#9C9890;
+  --text-3:#585450;
+  --accent:#D4924A;
+  --accent-dim:rgba(212,146,74,0.14);
+  --accent-dark:#A86E2C;
+  --green:#4AAD7A;
+  --red:#D45A5A;
+  --blue:#5A8FD4;
+  --canvas-bg:#141418;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --ease-in:cubic-bezier(0.4,0,1,1);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --nav-h:50px;--sb-w:246px;--pr-w:268px;--hist-w:188px;
+}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--text-1);background:var(--bg-base);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.18)}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--bg-nav);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:200;box-shadow:0 2px 20px rgba(0,0,0,0.5)}
+.nav-brand{display:flex;align-items:center;gap:8px;min-width:148px}
+.nav-logo{width:26px;height:26px;background:linear-gradient(135deg,#D4924A,#E8A84A);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1A0800;font-size:14px;font-weight:800;flex-shrink:0;box-shadow:0 2px 8px rgba(212,146,74,0.35)}
+.brand-name{font-size:13px;font-weight:600;letter-spacing:-0.3px;color:var(--text-1);line-height:1.2}
+.brand-sub{font-size:9.5px;color:var(--text-3);letter-spacing:0.2px}
+.nav-center{flex:1;display:flex;justify-content:center}
+.seg{display:flex;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:2.5px;gap:1px}
+.seg-btn{padding:4px 16px;border-radius:5px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;color:var(--text-3);transition:all 0.15s var(--ease)}
+.seg-btn.on{background:rgba(255,255,255,0.07);color:var(--text-1);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.nav-right{display:flex;align-items:center;gap:5px;min-width:148px;justify-content:flex-end}
+.save-badge{display:flex;align-items:center;gap:5px;font-size:10px;font-family:'DM Mono',monospace;color:var(--text-3);padding:3px 8px;border-radius:5px;border:1px solid var(--border)}
+.save-dot{width:5px;height:5px;border-radius:50%;background:var(--green);transition:background .3s}
+.save-dot.saving{background:var(--accent);animation:blink .7s ease infinite}
+.save-dot.err{background:var(--red)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:5px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;transition:all .14s var(--ease);user-select:none;white-space:nowrap}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid transparent}
+.btn-ghost:hover{background:var(--bg-hover);color:var(--text-1);border-color:var(--border-md)}
+.btn-ghost:active{background:var(--bg-active)}
+.btn-accent{background:var(--accent);color:#1A0800;font-weight:600;box-shadow:0 2px 8px rgba(212,146,74,0.25)}
+.btn-accent:hover{background:#E0A050;box-shadow:0 4px 16px rgba(212,146,74,0.4);transform:translateY(-1px)}
+.btn-accent:active{transform:none}
+.btn-sm{padding:3px 8px;font-size:11px}
+.btn-icon{width:28px;height:28px;padding:0;justify-content:center}
+.kbd{display:inline-flex;align-items:center;background:var(--bg-card);border:1px solid var(--border-md);border-radius:3px;padding:1px 5px;font-family:'DM Mono',monospace;font-size:9.5px;color:var(--text-2);min-width:18px;justify-content:center}
+
+/* LAYOUT */
+#app{position:fixed;top:var(--nav-h);left:0;right:0;bottom:0;display:flex}
+#sidebar-left{width:var(--sb-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+#content{flex:1;overflow:hidden;position:relative;min-width:0}
+.view{position:absolute;inset:0;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.view-out{opacity:0;pointer-events:none;transform:translateY(6px)}
+.view-in{opacity:1;transform:none}
+
+/* SIDEBAR */
+.sb-scroll{flex:1;overflow-y:auto}
+.ss{border-bottom:1px solid var(--border)}
+.ss-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 7px;cursor:pointer;user-select:none}
+.ss-head:hover{background:var(--bg-hover)}
+.ss-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.9px}
+.ss-arr{color:var(--text-3);font-size:9px;transition:transform .2s var(--ease)}
+.ss-arr.open{transform:rotate(90deg)}
+.ss-body{padding:2px 6px 6px}
+.ss-body.shut{display:none}
+.filt{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:5px;cursor:pointer;width:100%;border:none;background:transparent;font-family:inherit;font-size:12px;color:var(--text-2);transition:all .1s;text-align:left}
+.filt:hover{background:var(--bg-hover);color:var(--text-1)}
+.filt.on{background:var(--accent-dim);color:var(--accent);font-weight:500}
+.filt-ico{font-size:12px;width:16px;text-align:center;flex-shrink:0}
+.filt-cnt{margin-left:auto;background:rgba(255,255,255,0.06);color:var(--text-3);font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;font-family:'DM Mono',monospace}
+.filt.on .filt-cnt{background:rgba(212,146,74,0.18);color:var(--accent)}
+.photo-info{padding:12px 13px;border-top:1px solid var(--border)}
+.pi-name{font-size:11.5px;font-weight:600;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.pi-sub{font-size:10.5px;color:var(--text-3);font-family:'DM Mono',monospace;margin-bottom:9px;line-height:1.5}
+.flag-row{display:flex;gap:5px;margin-bottom:9px}
+.flag-btn{flex:1;padding:4px;border-radius:5px;border:1px solid var(--border-md);background:transparent;cursor:pointer;font-size:11px;font-weight:500;color:var(--text-2);transition:all .12s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:3px}
+.flag-btn:hover{border-color:var(--border-str);color:var(--text-1)}
+.flag-btn.pick-on{background:rgba(74,173,122,0.12);border-color:var(--green);color:var(--green)}
+.flag-btn.rej-on{background:rgba(212,90,90,0.12);border-color:var(--red);color:var(--red)}
+.stars-row{display:flex;gap:3px;margin-bottom:10px}
+.star{font-size:16px;cursor:pointer;color:var(--text-3);transition:all .1s var(--spring)}
+.star.on{color:#F5A623}
+.star.hov{color:#F5A623;opacity:.5}
+.exif-blk{border-top:1px solid var(--border);padding-top:9px;margin-top:2px}
+.exif-ttl{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3);margin-bottom:6px}
+.exif-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+.exif-item .el{font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px}
+.exif-item .ev{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-1);font-weight:500}
+
+/* LIBRARY */
+#view-library{overflow-y:auto;padding:14px;background:var(--bg-page)}
+.lib-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.lib-title{font-size:13px;font-weight:600;color:var(--text-1)}
+.lib-count{font-size:11.5px;color:var(--text-3);font-family:'DM Mono',monospace}
+.lib-acts{margin-left:auto;display:flex;gap:5px;align-items:center}
+.gs-wrap{display:flex;gap:2px}
+.gs-btn{width:26px;height:26px;border:1px solid var(--border-md);background:transparent;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-3);transition:all .12s}
+.gs-btn.on{background:var(--bg-active);color:var(--text-1);border-color:var(--border-str)}
+#photo-grid{display:grid;gap:5px}
+.thumb-card{position:relative;aspect-ratio:3/2;border-radius:7px;overflow:hidden;cursor:pointer;background:var(--bg-card);border:2px solid transparent;transition:transform .18s var(--spring),box-shadow .18s,border-color .12s;animation:thumbIn .35s var(--ease) both}
+.thumb-card:hover{transform:translateY(-2px) scale(1.007);box-shadow:0 8px 28px rgba(0,0,0,0.5)}
+.thumb-card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.thumb-card.bsel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.thumb-card img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.7) 0%,transparent 55%);opacity:0;transition:opacity .15s}
+.thumb-card:hover .thumb-ov,.thumb-card.sel .thumb-ov{opacity:1}
+.thumb-stars{position:absolute;bottom:6px;left:6px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.thumb-card:hover .thumb-stars,.thumb-card.sel .thumb-stars{opacity:1}
+.t-star{font-size:12px;cursor:pointer;color:rgba(255,255,255,0.35);transition:color .1s,transform .1s var(--spring)}
+.t-star:hover,.t-star.on{color:#F5A623}
+.t-star:hover{transform:scale(1.3)}
+.thumb-flag{position:absolute;top:6px;left:6px;width:17px;height:17px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.thumb-flag.pick{background:var(--green);color:#fff}
+.thumb-flag.reject{background:var(--red);color:#fff}
+.thumb-edited{position:absolute;top:6px;right:24px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(212,146,74,.2)}
+.thumb-check{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:3px;background:rgba(0,0,0,.65);border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;opacity:0;transition:opacity .13s,background .12s}
+.thumb-card:hover .thumb-check,.thumb-card.bsel .thumb-check{opacity:1}
+.thumb-card.bsel .thumb-check{background:var(--blue);color:#fff;border-color:var(--blue)}
+.thumb-name{position:absolute;bottom:6px;right:6px;font-size:9.5px;color:rgba(255,255,255,.7);font-family:'DM Mono',monospace;opacity:0;transition:opacity .15s;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.thumb-card:hover .thumb-name{opacity:1}
+#empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:10px;animation:fadeIn .5s var(--ease)}
+.es-ico{font-size:50px;opacity:.2;color:var(--text-2)}
+.es-title{font-size:15px;font-weight:600;color:var(--text-2)}
+.es-sub{font-size:12px;color:var(--text-3);text-align:center;max-width:200px;line-height:1.65}
+
+/* DEVELOP */
+#view-develop{display:flex;flex-direction:column;background:var(--bg-page)}
+.dev-inner{display:flex;flex:1;overflow:hidden}
+
+/* History */
+#panel-hist{width:var(--hist-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.ph-head{padding:8px 11px 7px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ph-ttl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3)}
+.hist-list{flex:1;overflow-y:auto;padding:4px}
+.hi{padding:5px 7px;border-radius:4px;cursor:pointer;transition:background .1s}
+.hi:hover{background:var(--bg-hover)}
+.hi.cur{background:var(--accent-dim)}
+.hi-label{font-size:11px;color:var(--text-1);font-weight:450}
+.hi-time{font-size:9.5px;color:var(--text-3);font-family:'DM Mono',monospace}
+.hist-empty{padding:12px 8px;font-size:11px;color:var(--text-3);text-align:center}
+
+/* Canvas area */
+#canvas-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--canvas-bg)}
+.cvs-bg{position:absolute;inset:0;background-image:repeating-conic-gradient(rgba(255,255,255,0.025) 0% 25%,transparent 0% 50%);background-size:18px 18px;pointer-events:none}
+.cvs-toolbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;background:rgba(22,22,30,0.94);backdrop-filter:blur(12px);border:1px solid var(--border-md);border-radius:8px;padding:3px;box-shadow:0 4px 24px rgba(0,0,0,0.6);z-index:10}
+.tool-btn{padding:4px 10px;border-radius:5px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:11.5px;color:var(--text-2);transition:all .12s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tool-btn:hover{background:var(--bg-hover);color:var(--text-1)}
+.tool-btn.on{background:var(--accent-dim);color:var(--accent);font-weight:500}
+.tool-sep{width:1px;background:var(--border-md);margin:3px 1px}
+#pdwrap{position:relative;display:none;z-index:1}
+#pd{display:block;max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:3px;box-shadow:0 6px 44px rgba(0,0,0,0.7);transition:filter .08s}
+#no-photo{position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-3)}
+#no-photo .ni{opacity:.2;color:var(--text-2)}
+#no-photo p{font-size:13px}
+.cvs-nav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:rgba(22,22,30,0.88);backdrop-filter:blur(8px);border:1px solid var(--border-md);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text-2);transition:all .15s var(--spring);opacity:0;z-index:5}
+#canvas-area:hover .cvs-nav{opacity:1}
+.cvs-nav:hover{background:var(--bg-hover);box-shadow:0 2px 14px rgba(0,0,0,0.5);transform:translateY(-50%) scale(1.1);color:var(--text-1)}
+#btn-prev{left:10px}#btn-next{right:10px}
+.cvs-info{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(18,18,24,0.9);backdrop-filter:blur(10px);border:1px solid var(--border-md);border-radius:20px;padding:4px 13px;display:none;gap:10px;align-items:center;box-shadow:0 2px 14px rgba(0,0,0,0.5);z-index:5;white-space:nowrap}
+.ci-item{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--text-2)}
+.ci-item b{color:var(--text-1);font-weight:500}
+.cmp-lbl{position:absolute;top:12px;font-size:9.5px;font-weight:700;background:rgba(0,0,0,.7);color:#fff;padding:2px 8px;border-radius:3px;letter-spacing:.5px;pointer-events:none;z-index:6}
+#cmp-lb{left:12px}#cmp-la{right:12px}
+
+/* Split compare */
+#split-wrap{display:none;position:relative;z-index:1;border-radius:3px;overflow:hidden;box-shadow:0 6px 44px rgba(0,0,0,0.7)}
+#split-after{display:block;width:100%}
+#split-bclip{position:absolute;top:0;left:0;height:100%;overflow:hidden;pointer-events:none}
+#split-before{display:block;height:100%;object-fit:contain}
+#split-div{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.85);cursor:ew-resize;z-index:4;box-shadow:0 0 14px rgba(255,255,255,0.15);transform:translateX(-50%)}
+.split-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:rgba(240,236,228,0.95);box-shadow:0 2px 12px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-size:11px;color:#1a1a20}
+
+/* Crop */
+#crop-ov{position:absolute;inset:0;display:none;z-index:8;cursor:crosshair}
+#crop-ov.on{display:block}
+#crop-shade{position:absolute;inset:0;background:rgba(0,0,0,0.58);pointer-events:none}
+#crop-box{position:absolute;cursor:move;box-sizing:border-box}
+.cb-border{position:absolute;inset:0;border:1.5px solid rgba(255,255,255,0.82);pointer-events:none}
+.cb-grid{position:absolute;inset:0;pointer-events:none}
+.cb-grid::before,.cb-grid::after{content:'';position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,0.22)}
+.cb-grid::before{top:33.33%}.cb-grid::after{top:66.66%}
+.cbv::before,.cbv::after{content:'';position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,0.22)}
+.cbv::before{left:33.33%}.cbv::after{left:66.66%}
+.ch{position:absolute;width:10px;height:10px;background:#fff;border-radius:2px;box-shadow:0 1px 5px rgba(0,0,0,0.5)}
+.ch.nw{top:-5px;left:-5px;cursor:nw-resize}.ch.n{top:-5px;left:calc(50% - 5px);cursor:n-resize}
+.ch.ne{top:-5px;right:-5px;cursor:ne-resize}.ch.e{top:calc(50% - 5px);right:-5px;cursor:e-resize}
+.ch.se{bottom:-5px;right:-5px;cursor:se-resize}.ch.s{bottom:-5px;left:calc(50% - 5px);cursor:s-resize}
+.ch.sw{bottom:-5px;left:-5px;cursor:sw-resize}.ch.w{top:calc(50% - 5px);left:-5px;cursor:w-resize}
+.crop-acts{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:9}
+.crop-btn{padding:6px 16px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;transition:all .14s}
+.cb-cancel{background:rgba(30,30,40,0.92);color:var(--text-1);border:1px solid var(--border-md)}
+.cb-cancel:hover{background:var(--bg-hover)}
+.cb-apply{background:var(--accent);color:#1A0800;font-weight:600}
+.cb-apply:hover{background:#E0A050}
+
+/* RIGHT PANEL */
+#panel-right{width:var(--pr-w);background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.pr-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg-nav);flex-shrink:0;overflow-x:auto}
+.pr-tab{flex:1;padding:8px 3px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:500;color:var(--text-3);transition:all .13s;border-bottom:2px solid transparent;white-space:nowrap;min-width:0}
+.pr-tab:hover{color:var(--text-2)}
+.pr-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.pr-scroll{flex:1;overflow-y:auto}
+.prs{border-bottom:1px solid var(--border)}
+.prs-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;cursor:pointer;user-select:none}
+.prs-head:hover{background:var(--bg-hover)}
+.prs-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3)}
+.prs-arr{color:var(--text-3);font-size:9px;transition:transform .2s}
+.prs-arr.open{transform:rotate(90deg)}
+.prs-body{padding:7px 11px 10px;display:flex;flex-direction:column;gap:5px}
+.prs-body.shut{display:none}
+
+/* Histogram */
+#histo-wrap{padding:9px 11px 4px;border-bottom:1px solid var(--border);flex-shrink:0}
+#histo-canvas{width:100%;height:64px;border-radius:5px;display:block;background:var(--bg-card)}
+.histo-foot{display:flex;justify-content:space-between;align-items:center;padding:3px 0 5px}
+.hl-ch{font-size:9.5px;font-family:'DM Mono',monospace;font-weight:500;cursor:pointer;padding:1px 5px;border-radius:3px;transition:all .12s}
+.hl-ch.r{color:#D46060}.hl-ch.g{color:#4AAD60}.hl-ch.b{color:#5A80D4}.hl-ch.l{color:var(--text-3)}
+.hl-ch.on{font-weight:700;background:rgba(255,255,255,0.06)}
+.ev-pill{font-family:'DM Mono',monospace;font-size:10px;background:var(--bg-card);color:var(--text-2);padding:2px 7px;border-radius:4px;border:1px solid var(--border)}
+
+/* SLIDERS */
+.sl-row{display:flex;align-items:center;gap:7px}
+.sl-label{font-size:11.5px;color:var(--text-2);width:74px;flex-shrink:0;user-select:none}
+.sl-wrap{flex:1}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;outline:none;cursor:pointer;background:rgba(255,255,255,0.09)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#D8D0C4;border:1.5px solid rgba(255,255,255,0.15);box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer;transition:transform .1s var(--spring),border-color .12s}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2);border-color:var(--accent)}
+input[type=range]:active::-webkit-slider-thumb{border-color:var(--accent);background:var(--accent);transform:scale(1.1)}
+.sl-val{width:32px;text-align:right;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-3);cursor:pointer;flex-shrink:0;border-radius:3px;padding:2px 3px;transition:color .13s}
+.sl-val.changed{color:var(--accent);font-weight:500}
+.sl-val:hover{background:var(--bg-hover)}
+
+/* TONE CURVE */
+.tc-wrap{padding:5px 0}
+#tc-canvas{width:100%;border-radius:6px;display:block;cursor:crosshair;background:var(--bg-card)}
+.tc-note{font-size:9.5px;color:var(--text-3);text-align:center;margin-top:4px}
+.cc-tabs{display:flex;gap:3px;margin-bottom:6px}
+.cc-tab{padding:3px 8px;border-radius:4px;border:1px solid var(--border-md);background:transparent;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:500;color:var(--text-2);transition:all .12s}
+.cc-tab.on.lum{background:rgba(255,255,255,0.07);color:var(--text-1);border-color:var(--border-str)}
+.cc-tab.on.r{background:rgba(212,90,90,0.14);color:#D46060;border-color:rgba(212,90,90,0.2)}
+.cc-tab.on.g{background:rgba(74,173,96,0.14);color:#4AAD60;border-color:rgba(74,173,96,0.2)}
+.cc-tab.on.b{background:rgba(90,128,212,0.14);color:#5A80D4;border-color:rgba(90,128,212,0.2)}
+
+/* COLOR GRADING WHEELS */
+.cg-row{display:flex;gap:8px;justify-content:space-between}
+.cg-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.cg-wlbl{font-size:9.5px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px}
+.cg-canvas{border-radius:50%;cursor:crosshair;display:block;box-shadow:0 2px 16px rgba(0,0,0,0.6);transition:box-shadow .15s}
+.cg-canvas:hover{box-shadow:0 2px 20px rgba(0,0,0,0.7)}
+.cg-readout{display:flex;gap:4px;align-items:center;height:16px}
+.cg-swatch{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);flex-shrink:0;transition:background .15s}
+.cg-vals{font-size:9px;font-family:'DM Mono',monospace;color:var(--text-3);white-space:nowrap}
+.cg-vals.active{color:var(--accent)}
+.cg-reset{width:13px;height:13px;border-radius:50%;background:none;border:1px solid var(--border-md);color:var(--text-3);cursor:pointer;font-size:8px;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0;line-height:1;padding:0}
+.cg-reset:hover{background:var(--bg-hover);color:var(--text-1);border-color:var(--border-str)}
+.cg-lum-row{width:100%;display:flex;align-items:center;gap:4px}
+.cg-lum-lbl{font-size:9.5px;color:var(--text-3);width:22px;flex-shrink:0;text-align:right}
+/* Grading presets */
+.cg-preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:2px}
+.cg-preset{padding:5px 3px;border-radius:4px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:10px;font-weight:500;color:var(--text-2);transition:all .12s;text-align:center;line-height:1.3}
+.cg-preset:hover{background:var(--bg-hover);border-color:var(--border-md);color:var(--text-1)}
+.cg-preset.on{background:var(--accent-dim);border-color:rgba(212,146,74,0.3);color:var(--accent)}
+.cg-preset-lbl{font-size:9px;color:var(--text-3);margin-bottom:4px;margin-top:6px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+/* HSL swatches */
+.hsl-swatch{width:7px;height:7px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:3px;flex-shrink:0}
+
+/* HSL */
+.hsl-tabs{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:6px}
+.hsl-tab{padding:3px 6px;border-radius:4px;border:1px solid var(--border-md);background:transparent;cursor:pointer;font-family:inherit;font-size:10.5px;color:var(--text-2);transition:all .12px}
+.hsl-tab:hover{border-color:var(--border-str);color:var(--text-1)}
+.hsl-tab.on{font-weight:600;border-color:transparent}
+.hsl-tab[data-ch=R].on{background:rgba(212,90,90,0.16);color:#D46060}
+.hsl-tab[data-ch=O].on{background:rgba(220,140,50,0.16);color:#D48040}
+.hsl-tab[data-ch=Y].on{background:rgba(200,190,40,0.14);color:#A89020}
+.hsl-tab[data-ch=G].on{background:rgba(74,173,96,0.14);color:#4AAD60}
+.hsl-tab[data-ch=Aq].on{background:rgba(50,180,200,0.14);color:#30A8C0}
+.hsl-tab[data-ch=B].on{background:rgba(90,128,212,0.14);color:#5A80D4}
+.hsl-tab[data-ch=Pu].on{background:rgba(139,110,212,0.14);color:#8B6ED4}
+.hsl-tab[data-ch=Ma].on{background:rgba(212,80,160,0.14);color:#D450A0}
+
+/* PRESETS */
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.preset-card{padding:7px 4px;border-radius:5px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:500;color:var(--text-2);transition:all .13s;text-align:center}
+.preset-card:hover{background:var(--bg-hover);border-color:var(--border-md);color:var(--text-1)}
+.preset-card.on{background:var(--accent-dim);border-color:rgba(212,146,74,0.3);color:var(--accent)}
+
+/* WB presets */
+.wb-row{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px}
+.wb-btn{padding:3px 7px;border-radius:4px;border:1px solid var(--border-md);background:transparent;cursor:pointer;font-family:inherit;font-size:10px;color:var(--text-2);transition:all .12s}
+.wb-btn:hover{background:var(--bg-hover);color:var(--text-1)}
+
+/* LIGHT TAB */
+.lt-modebar{display:flex;align-items:center;gap:8px;padding:8px 11px 8px;border-bottom:1px solid var(--border);background:var(--bg-panel)}
+.lt-mode-lbl{font-size:10.5px;font-weight:700;color:var(--text-2);letter-spacing:.5px;flex:1}
+.lt-body{padding:0}
+.lt-curve-preview{padding:10px 11px 0;cursor:pointer}
+.lt-preview-hint{font-size:9px;color:var(--text-3);text-align:center;margin-top:3px;margin-bottom:6px}
+.lt-sliders{padding:8px 11px 4px;display:flex;flex-direction:column;gap:3px}
+.lt-group-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3);margin:4px 0 3px;opacity:.7}
+.lt-divider{height:1px;background:var(--border);margin:6px 0 4px;opacity:.5}
+.lt-sl-row{display:flex;align-items:center;gap:7px;min-height:22px}
+.lt-sl-lbl{font-size:10.5px;color:var(--text-2);width:70px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-sl-track-wrap{flex:1;position:relative;height:20px;display:flex;align-items:center}
+.lt-sl-track{position:absolute;left:0;right:0;height:3px;border-radius:2px;pointer-events:none;opacity:.45}
+.lt-sl-track-wrap input[type=range]{position:relative;width:100%;background:transparent;z-index:1}
+.lt-sl-val{font-size:10px;font-family:'DM Mono',monospace;color:var(--text-3);width:26px;text-align:right;flex-shrink:0;cursor:pointer}
+.lt-sl-val.changed{color:var(--accent)}
+.lt-footer{display:flex;gap:5px;padding:8px 11px 12px}
+.lt-zone-hdr{display:flex;justify-content:space-between;padding:10px 11px 0;font-size:8.5px;color:var(--text-3)}
+.lt-curve-wrap{padding:6px 11px 0}
+.lt-curve-wrap canvas{width:100%;display:block;border-radius:6px;cursor:crosshair;background:var(--bg-card)}
+.lt-curve-hint{font-size:9px;color:var(--text-3);text-align:center;padding:4px 0 6px}
+
+/* Channel mixer table */
+.cm-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:10.5px}
+
+/* BATCH BAR */
+#batch-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(14,14,20,0.96);backdrop-filter:blur(12px);color:var(--text-1);border-radius:10px;padding:7px 14px;display:none;align-items:center;gap:8px;font-size:12px;font-weight:500;box-shadow:0 8px 36px rgba(0,0,0,0.7);z-index:300;border:1px solid var(--border-md);white-space:nowrap}
+#batch-bar.show{display:flex}
+.bb-btn{padding:4px 11px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:var(--text-1);cursor:pointer;font-family:inherit;font-size:11px;font-weight:500;transition:background .12s}
+.bb-btn:hover{background:rgba(255,255,255,0.08)}
+.bb-del{border-color:rgba(212,90,90,0.35);color:#f9a0a0}
+.bb-del:hover{background:rgba(212,90,90,0.18)}
+.bb-sep{width:1px;height:18px;background:rgba(255,255,255,0.1)}
+
+/* DROP OVERLAY */
+#drop-ov{position:fixed;inset:0;background:rgba(212,146,74,0.05);border:3px dashed rgba(212,146,74,0.4);border-radius:14px;display:flex;align-items:center;justify-content:center;z-index:400;opacity:0;pointer-events:none;transition:opacity .18s}
+#drop-ov.on{opacity:1;pointer-events:all}
+.do-msg{text-align:center;color:var(--accent)}
+.do-icon{font-size:44px;margin-bottom:8px;opacity:.8}
+.do-text{font-size:15px;font-weight:600}
+
+/* FILMSTRIP */
+#filmstrip{height:72px;background:var(--bg-nav);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 6px;gap:3px;overflow-x:auto;flex-shrink:0}
+.fs-thumb{width:96px;height:60px;border-radius:4px;overflow:hidden;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:all .14s var(--spring)}
+.fs-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fs-thumb:hover{border-color:rgba(212,146,74,0.4);transform:scale(1.04)}
+.fs-thumb.on{border-color:var(--accent)}
+
+/* SHORTCUTS MODAL */
+#shortcuts-modal{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .18s}
+#shortcuts-modal.on{opacity:1;pointer-events:all}
+.sm-box{background:var(--bg-panel);border:1px solid var(--border-md);border-radius:11px;padding:18px 22px;width:360px;max-height:80vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.8);animation:scaleIn .18s var(--spring) both}
+.sm-title{font-size:14px;font-weight:600;color:var(--text-1);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sm-close{background:none;border:none;cursor:pointer;color:var(--text-3);font-size:16px;padding:2px 5px;border-radius:3px}
+.sm-close:hover{background:var(--bg-hover);color:var(--text-1)}
+.sm-group{margin-bottom:12px}
+.sm-gtitle{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.sm-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.sm-desc{font-size:12px;color:var(--text-2)}
+.sm-keys{display:flex;gap:3px}
+
+/* TOASTS */
+#toast-wrap{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:7px;z-index:600;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;background:rgba(14,14,20,0.96);backdrop-filter:blur(10px);border:1px solid var(--border-md);color:var(--text-1);padding:8px 13px;border-radius:8px;font-size:12px;font-weight:500;box-shadow:0 6px 28px rgba(0,0,0,0.6);animation:toastIn .28s var(--ease) both;max-width:260px}
+.toast.out{animation:toastOut .2s var(--ease-in) both}
+.t-ico{font-size:14px}
+.pr-acts{padding:9px 11px;display:flex;gap:6px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg-nav)}
+.tt{position:relative}
+.tt::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:rgba(8,8,14,0.96);color:var(--text-1);font-size:10px;padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:999;border:1px solid var(--border-md)}
+.tt:hover::after{opacity:1}
+
+@keyframes thumbIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes toastOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">V</div>
+    <div><div class="brand-name">Vinci De Dago</div><div class="brand-sub">Develop · Organize · Export</div></div>
+  </div>
+  <div class="nav-center">
+    <div class="seg">
+      <button class="seg-btn on" id="btn-lib" onclick="switchView('library')">Library</button>
+      <button class="seg-btn" id="btn-dev" onclick="switchView('develop')">Develop</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="save-badge"><div class="save-dot" id="save-dot"></div><span id="save-lbl">—</span></div>
+    <button class="btn btn-ghost btn-icon tt" data-tip="Shortcuts (?)" onclick="toggleShortcuts()">⌨</button>
+    <label class="btn btn-ghost tt" data-tip="Import photos (I)" style="cursor:pointer"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="margin-right:4px"><path d="M5.5 1v7M2 5l3.5 3.5L9 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 5.5 5.5)"/><line x1="1" y1="10" x2="10" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Import<input type="file" multiple accept="image/*" style="display:none" id="file-input" onchange="importFiles(this.files)"></label>
+    <button class="btn btn-accent" onclick="exportCurrent()"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="margin-right:4px"><path d="M5.5 1v7M2 5l3.5 3.5L9 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="1" y1="10" x2="10" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Export</button>
+  </div>
+</nav>
+<div id="app">
+  <div id="sidebar-left">
+    <div class="sb-scroll">
+      <div class="ss">
+        <div class="ss-head" onclick="toggleSS(this)"><span class="ss-lbl">Catalog</span><span class="ss-arr open">▶</span></div>
+        <div class="ss-body">
+          <button class="filt on" onclick="setFilter('all',this)"><span class="filt-ico">◈</span>All Photos<span class="filt-cnt" id="cnt-all">0</span></button>
+          <button class="filt" onclick="setFilter('pick',this)"><span class="filt-ico" style="color:var(--green)">✓</span>Picks<span class="filt-cnt" id="cnt-picks">0</span></button>
+          <button class="filt" onclick="setFilter('edited',this)"><span class="filt-ico" style="color:var(--accent)">◐</span>Edited<span class="filt-cnt" id="cnt-edited">0</span></button>
+          <button class="filt" onclick="setFilter('unedited',this)"><span class="filt-ico">◯</span>Unedited<span class="filt-cnt" id="cnt-uned">0</span></button>
+        </div>
+      </div>
+      <div class="ss">
+        <div class="ss-head" onclick="toggleSS(this)"><span class="ss-lbl">Smart Collections</span><span class="ss-arr open">▶</span></div>
+        <div class="ss-body">
+          <button class="filt" onclick="setFilter('5star',this)"><span class="filt-ico">⭐</span>5-Star<span class="filt-cnt" id="cnt-5star">0</span></button>
+          <button class="filt" onclick="setFilter('recent',this)"><span class="filt-ico">🕐</span>Recent 7d<span class="filt-cnt" id="cnt-recent">0</span></button>
+          <button class="filt" onclick="setFilter('reject',this)"><span class="filt-ico">✕</span>Rejected<span class="filt-cnt" id="cnt-rej">0</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="photo-info" id="photo-info" style="display:none">
+      <div class="pi-name" id="pi-name">—</div>
+      <div class="pi-sub" id="pi-sub">—</div>
+      <div class="flag-row">
+        <button class="flag-btn" id="fb-pick" onclick="toggleFlag('pick')">✓ Pick</button>
+        <button class="flag-btn" id="fb-rej" onclick="toggleFlag('reject')">✕ Reject</button>
+      </div>
+      <div class="stars-row" id="stars-row">
+        <span class="star" onclick="setStar(1)" onmouseenter="hoverStar(1)" onmouseleave="unhoverStar()">★</span>
+        <span class="star" onclick="setStar(2)" onmouseenter="hoverStar(2)" onmouseleave="unhoverStar()">★</span>
+        <span class="star" onclick="setStar(3)" onmouseenter="hoverStar(3)" onmouseleave="unhoverStar()">★</span>
+        <span class="star" onclick="setStar(4)" onmouseenter="hoverStar(4)" onmouseleave="unhoverStar()">★</span>
+        <span class="star" onclick="setStar(5)" onmouseenter="hoverStar(5)" onmouseleave="unhoverStar()">★</span>
+      </div>
+      <div id="exif-blk" class="exif-blk" style="display:none">
+        <div class="exif-ttl">EXIF Metadata</div>
+        <div class="exif-grid" id="exif-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div id="content">
+    <!-- LIBRARY VIEW -->
+    <div id="view-library" class="view view-in">
+      <div class="lib-bar">
+        <span class="lib-title" id="lib-title">All Photos</span>
+        <span class="lib-count" id="lib-count">0 photos</span>
+        <div class="lib-acts">
+          <button class="btn btn-ghost btn-sm tt" data-tip="Multi-select (Shift+click or ⌘A)" onclick="toggleBatchMode()" id="batch-mode-btn">Select</button>
+          <div class="gs-wrap">
+            <button class="gs-btn tt" data-tip="Small grid" onclick="setGS('sm')"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="0" y="0" width="4" height="4"/><rect x="6" y="0" width="4" height="4"/><rect x="0" y="6" width="4" height="4"/><rect x="6" y="6" width="4" height="4"/></svg></button>
+            <button class="gs-btn on tt" data-tip="Medium grid" onclick="setGS('md')"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="0" y="0" width="4.5" height="4.5"/><rect x="5.5" y="0" width="4.5" height="4.5"/><rect x="0" y="5.5" width="4.5" height="4.5"/><rect x="5.5" y="5.5" width="4.5" height="4.5"/></svg></button>
+            <button class="gs-btn tt" data-tip="Large grid" onclick="setGS('lg')"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="0" y="0" width="10" height="4.5"/><rect x="0" y="5.5" width="10" height="4.5"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="photo-grid"></div>
+      <div id="empty-state" style="display:none">
+        <div class="es-ico"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="12" width="40" height="30" rx="4" stroke="currentColor" stroke-width="2" stroke-opacity="0.25"/><circle cx="18" cy="22" r="4" stroke="currentColor" stroke-width="2" stroke-opacity="0.25"/><path d="M6 34l10-9 8 8 6-5 16 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/><circle cx="38" cy="10" r="6" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3"/><path d="M38 7v6M35 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.4"/></svg></div>
+        <div class="es-title">No photos here</div>
+        <div class="es-sub">Import images from the nav bar, or drag &amp; drop files anywhere on the window</div>
+      </div>
+    </div>
+    <!-- DEVELOP VIEW -->
+    <div id="view-develop" class="view view-out">
+      <div class="dev-inner">
+        <div id="panel-hist">
+          <div class="ph-head"><span class="ph-ttl">History</span><button class="btn btn-ghost btn-sm" onclick="clearHistory()" style="font-size:10px;padding:2px 7px">Clear</button></div>
+          <div class="hist-list" id="hist-list"><div class="hist-empty">No edits yet</div></div>
+        </div>
+        <div id="canvas-area">
+          <div class="cvs-bg"></div>
+          <div class="cvs-toolbar">
+            <button class="tool-btn tt" data-tip="Fit view" id="tool-fit" onclick="setZM('fit')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:3px"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 6h4M6 4v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Fit</button>
+            <button class="tool-btn tt" data-tip="Fill view" id="tool-fill" onclick="setZM('fill')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:3px"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="6" height="6" rx=".5" fill="currentColor" opacity=".4"/></svg>Fill</button>
+            <div class="tool-sep"></div>
+            <button class="tool-btn tt" data-tip="Before/After split (\)" id="tool-cmp" onclick="toggleSplit()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:3px"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.2"/></svg>Compare</button>
+            <button class="tool-btn tt" data-tip="Crop tool (C)" id="tool-crop" onclick="toggleCrop()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:3px"><path d="M3 1v8h8M1 3h8v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Crop</button>
+            <button class="tool-btn tt" data-tip="Zoom (Z)" id="tool-zoom" onclick="toggleZoom()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:3px"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.3"/><line x1="7.8" y1="7.8" x2="11" y2="11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3.5 5h3M5 3.5v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>Zoom</button>
+          </div>
+          <div id="no-photo"><div class="ni"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="10" width="40" height="30" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="20" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 32l10-8 8 7 6-5 16 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p>Select a photo to begin editing</p></div>
+          <div id="pdwrap"><img id="pd" alt=""></div>
+          <div id="split-wrap">
+            <img id="split-after" alt="">
+            <div id="split-bclip"><img id="split-before" alt=""></div>
+            <div id="split-div"><div class="split-handle">⇔</div></div>
+            <div class="cmp-lbl" id="cmp-lb">ORIGINAL</div>
+            <div class="cmp-lbl" id="cmp-la">EDITED</div>
+          </div>
+          <div id="crop-ov">
+            <div id="crop-shade"></div>
+            <div id="crop-box">
+              <div class="cb-border"></div>
+              <div class="cb-grid cbv"></div>
+              <div class="ch nw"></div><div class="ch n"></div><div class="ch ne"></div>
+              <div class="ch e"></div><div class="ch se"></div><div class="ch s"></div>
+              <div class="ch sw"></div><div class="ch w"></div>
+            </div>
+            <div class="crop-acts">
+              <button class="crop-btn cb-cancel" onclick="cancelCrop()">Cancel</button>
+              <button class="crop-btn cb-apply" onclick="applyCrop()">✓ Apply Crop</button>
+            </div>
+          </div>
+          <button class="cvs-nav" id="btn-prev" onclick="navPhoto(-1)">‹</button>
+          <button class="cvs-nav" id="btn-next" onclick="navPhoto(1)">›</button>
+          <div class="cvs-info" id="cvs-info">
+            <span class="ci-item" id="ci-name">—</span>
+            <span class="ci-item" id="ci-dims">—</span>
+            <span class="ci-item">EV <b id="ci-ev">0.0</b></span>
+            <span class="ci-item" id="ci-zoom">100%</span>
+          </div>
+        </div>
+        <!-- RIGHT PANEL -->
+        <div id="panel-right">
+          <div id="histo-wrap">
+            <canvas id="histo-canvas" width="246" height="64"></canvas>
+            <div class="histo-foot">
+              <div style="display:flex;gap:4px">
+                <span class="hl-ch r on" onclick="toggleHCh('r',this)">R</span>
+                <span class="hl-ch g on" onclick="toggleHCh('g',this)">G</span>
+                <span class="hl-ch b on" onclick="toggleHCh('b',this)">B</span>
+                <span class="hl-ch l on" onclick="toggleHCh('l',this)">L</span>
+              </div>
+              <span class="ev-pill" id="ev-pill">EV 0.0</span>
+            </div>
+          </div>
+          <div class="pr-tabs">
+            <button class="pr-tab on" onclick="setPRTab('basic',this)">Basic</button>
+            <button class="pr-tab" onclick="setPRTab('light',this)">Light</button>
+            <button class="pr-tab" onclick="setPRTab('color',this)">Color</button>
+            <button class="pr-tab" onclick="setPRTab('tone',this)">Tone</button>
+            <button class="pr-tab" onclick="setPRTab('detail',this)">Detail</button>
+            <button class="pr-tab" onclick="setPRTab('effects',this)">Effects</button>
+            <button class="pr-tab" onclick="setPRTab('calib',this)">Calib</button>
+          </div>
+          <div class="pr-scroll">
+
+            <!-- BASIC TAB -->
+            <div id="tab-basic">
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Exposure & Tone</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Overall brightness (-5 to +5)">Exposure</span><div class="sl-wrap"><input type="range" min="-5" max="5" step="0.05" value="0" data-key="exposure" oninput="onSl(this)"></div><span class="sl-val" id="sv-exposure" ondblclick="resetSl('exposure')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Global contrast">Contrast</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="contrast" oninput="onSl(this)"></div><span class="sl-val" id="sv-contrast" ondblclick="resetSl('contrast')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Recover bright areas">Highlights</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="highlights" oninput="onSl(this)"></div><span class="sl-val" id="sv-highlights" ondblclick="resetSl('highlights')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Lift dark areas">Shadows</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="shadows" oninput="onSl(this)"></div><span class="sl-val" id="sv-shadows" ondblclick="resetSl('shadows')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Bright tone ceiling">Whites</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="whites" oninput="onSl(this)"></div><span class="sl-val" id="sv-whites" ondblclick="resetSl('whites')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Dark tone floor">Blacks</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="blacks" oninput="onSl(this)"></div><span class="sl-val" id="sv-blacks" ondblclick="resetSl('blacks')">0</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">White Balance</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="wb-row">
+                  <button class="wb-btn" onclick="applyWB('auto')">Auto</button>
+                  <button class="wb-btn" onclick="applyWB('daylight')">Daylight</button>
+                  <button class="wb-btn" onclick="applyWB('cloudy')">Cloudy</button>
+                  <button class="wb-btn" onclick="applyWB('shade')">Shade</button>
+                  <button class="wb-btn" onclick="applyWB('tungsten')">Tungsten</button>
+                  <button class="wb-btn" onclick="applyWB('fluor')">Fluorescent</button>
+                </div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Cool (blue) ↔ Warm (amber)">Temp</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="temperature" oninput="onSl(this)"></div><span class="sl-val" id="sv-temperature" ondblclick="resetSl('temperature')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Green ↔ Magenta shift">Tint</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="tint" oninput="onSl(this)"></div><span class="sl-val" id="sv-tint" ondblclick="resetSl('tint')">0</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Presence</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Overall color intensity">Saturation</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="saturation" oninput="onSl(this)"></div><span class="sl-val" id="sv-saturation" ondblclick="resetSl('saturation')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Boost muted tones more than saturated">Vibrance</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="vibrance" oninput="onSl(this)"></div><span class="sl-val" id="sv-vibrance" ondblclick="resetSl('vibrance')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Mid-frequency texture pop">Clarity</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="clarity" oninput="onSl(this)"></div><span class="sl-val" id="sv-clarity" ondblclick="resetSl('clarity')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Remove or add atmospheric haze">Dehaze</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="dehaze" oninput="onSl(this)"></div><span class="sl-val" id="sv-dehaze" ondblclick="resetSl('dehaze')">0</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Quick Presets</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body"><div class="preset-grid" id="preset-grid"></div></div></div>
+            </div>
+            <!-- LIGHT TAB -->
+            <div id="tab-light" style="display:none">
+
+              <!-- Mode toggle bar -->
+              <div class="lt-modebar">
+                <span class="lt-mode-lbl">Light</span>
+                <div class="seg">
+                  <button class="seg-btn on" id="lm-sliders" onclick="setLightMode('sliders')">Sliders</button>
+                  <button class="seg-btn" id="lm-curve" onclick="setLightMode('curve')">Curve</button>
+                </div>
+                <button class="btn btn-ghost btn-sm tt" data-tip="Auto light" onclick="autoLight()" style="padding:3px 8px">✦ Auto</button>
+              </div>
+
+              <!-- ── SLIDER MODE ── -->
+              <div id="lm-sliders-body" class="lt-body">
+
+                <!-- Curve mini-preview always visible in slider mode -->
+                <div class="lt-curve-preview">
+                  <canvas id="lc-preview" width="244" height="56" style="width:100%;display:block;border-radius:4px;cursor:pointer" title="Click to switch to Curve mode" onclick="setLightMode('curve');document.getElementById('lm-curve').classList.add('on');document.getElementById('lm-sliders').classList.remove('on')"></canvas>
+                  <div class="lt-preview-hint">Tone curve preview — click to edit</div>
+                </div>
+
+                <!-- Flat slider list — no sub-panels -->
+                <div class="lt-sliders">
+                  <div class="lt-group-lbl">Exposure &amp; Contrast</div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Overall brightness (-5 to +5 stops)">Exposure</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#0d0d18 0%,#28283c 38%,#c8c0b0 62%,#f0ece4 100%)"></div>
+                      <input type="range" min="-5" max="5" step="0.05" value="0" data-key="exposure" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-exposure" ondblclick="resetSl('exposure');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Global contrast — darkens darks, brightens brights">Contrast</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#505050 0%,#282830 35%,#282830 65%,#909090 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="contrast" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-contrast" ondblclick="resetSl('contrast');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-divider"></div>
+                  <div class="lt-group-lbl">Tone</div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Recover or push bright areas (sky, windows)">Highlights</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#303038 0%,#a09888 55%,#e8e0d4 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="highlights" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-highlights" ondblclick="resetSl('highlights');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Lift or crush dark shadow areas">Shadows</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#080810 0%,#38384c 45%,#383840 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="shadows" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-shadows" ondblclick="resetSl('shadows');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Bright point ceiling — clips or expands whites">Whites</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#787878 0%,#c0c0c0 50%,#f8f8f8 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="whites" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-whites" ondblclick="resetSl('whites');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Dark point floor — crushes or lifts blacks">Blacks</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#000000 0%,#282830 45%,#545454 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="blacks" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-blacks" ondblclick="resetSl('blacks');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-divider"></div>
+                  <div class="lt-group-lbl">Presence</div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Mid-frequency local contrast — pops texture and detail">Clarity</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#1e1e28 0%,#28283a 45%,#404058 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="clarity" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-clarity" ondblclick="resetSl('clarity');drawLightPreview()">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Positive removes haze, negative adds it">Dehaze</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#7888a0 0%,#383848 50%,#282838 100%)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" data-key="dehaze" oninput="onSl(this);drawLightPreview()">
+                    </div>
+                    <span class="lt-sl-val" id="lvl-dehaze" ondblclick="resetSl('dehaze');drawLightPreview()">0</span>
+                  </div>
+                </div>
+
+                <div class="lt-footer">
+                  <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="resetLightSliders()">↺ Reset</button>
+                </div>
+              </div>
+
+              <!-- ── CURVE MODE ── -->
+              <div id="lm-curve-body" style="display:none" class="lt-body">
+
+                <!-- Zone header labels -->
+                <div class="lt-zone-hdr">
+                  <span>Blacks</span><span>Shadows</span><span>Midtones</span><span>Highlights</span><span>Whites</span>
+                </div>
+
+                <!-- Curve canvas -->
+                <div class="lt-curve-wrap">
+                  <canvas id="lc-canvas" width="244" height="148"></canvas>
+                </div>
+
+                <div class="lt-curve-hint">Drag zone dots · or use sliders below</div>
+
+                <!-- Zone sliders — flat, no accordion -->
+                <div class="lt-sliders" style="margin-top:4px">
+                  <div class="lt-group-lbl">Zone Adjustments</div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Crush or lift the deepest blacks">Blacks</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#000000,#282830)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" id="lc-blacks" oninput="onLCZone('blacks',this)">
+                    </div>
+                    <span class="lt-sl-val" id="lcv-blacks" ondblclick="resetLCZone('blacks')">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Adjust the lower shadow region">Shadows</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#0a0a14,#404050)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" id="lc-shadows" oninput="onLCZone('shadows',this)">
+                    </div>
+                    <span class="lt-sl-val" id="lcv-shadows" ondblclick="resetLCZone('shadows')">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Push midtones brighter or darker">Midtones</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#282830,#888880)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" id="lc-midtones" oninput="onLCZone('midtones',this)">
+                    </div>
+                    <span class="lt-sl-val" id="lcv-midtones" ondblclick="resetLCZone('midtones')">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Recover blown highlights or push them brighter">Highlights</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#585848,#d8d0c0)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" id="lc-highlights" oninput="onLCZone('highlights',this)">
+                    </div>
+                    <span class="lt-sl-val" id="lcv-highlights" ondblclick="resetLCZone('highlights')">0</span>
+                  </div>
+
+                  <div class="lt-sl-row">
+                    <span class="lt-sl-lbl tt" data-tip="Clip or open up the brightest whites">Whites</span>
+                    <div class="lt-sl-track-wrap">
+                      <div class="lt-sl-track" style="background:linear-gradient(to right,#909090,#f8f8f8)"></div>
+                      <input type="range" min="-100" max="100" step="1" value="0" id="lc-whites" oninput="onLCZone('whites',this)">
+                    </div>
+                    <span class="lt-sl-val" id="lcv-whites" ondblclick="resetLCZone('whites')">0</span>
+                  </div>
+                </div>
+
+                <div class="lt-footer">
+                  <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="resetLightCurve()">↺ Reset Curve</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLOR TAB -->
+            <div id="tab-color" style="display:none">
+              <!-- COLOR GRADING WHEELS -->
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Color Grading</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body" style="gap:8px">
+                <div class="cg-row">
+                  <div class="cg-col">
+                    <div class="cg-wlbl">Shadows</div>
+                    <canvas class="cg-canvas" id="cg-shadows" width="76" height="76"></canvas>
+                    <div class="cg-readout">
+                      <div class="cg-swatch" id="cg-swatch-shadows"></div>
+                      <span class="cg-vals" id="cg-vals-shadows">—</span>
+                      <button class="cg-reset" onclick="resetWheel('shadows')" title="Reset">↺</button>
+                    </div>
+                    <div class="cg-lum-row"><span class="cg-lum-lbl">Lum</span><div style="flex:1"><input type="range" min="-100" max="100" step="1" value="0" data-key="cgShadLum" oninput="onSl(this)" style="height:3px"></div><span class="sl-val" id="sv-cgShadLum" ondblclick="resetSl('cgShadLum')" style="width:24px">0</span></div>
+                  </div>
+                  <div class="cg-col">
+                    <div class="cg-wlbl">Midtones</div>
+                    <canvas class="cg-canvas" id="cg-midtones" width="76" height="76"></canvas>
+                    <div class="cg-readout">
+                      <div class="cg-swatch" id="cg-swatch-midtones"></div>
+                      <span class="cg-vals" id="cg-vals-midtones">—</span>
+                      <button class="cg-reset" onclick="resetWheel('midtones')" title="Reset">↺</button>
+                    </div>
+                    <div class="cg-lum-row"><span class="cg-lum-lbl">Lum</span><div style="flex:1"><input type="range" min="-100" max="100" step="1" value="0" data-key="cgMidLum" oninput="onSl(this)" style="height:3px"></div><span class="sl-val" id="sv-cgMidLum" ondblclick="resetSl('cgMidLum')" style="width:24px">0</span></div>
+                  </div>
+                  <div class="cg-col">
+                    <div class="cg-wlbl">Highlights</div>
+                    <canvas class="cg-canvas" id="cg-highlights" width="76" height="76"></canvas>
+                    <div class="cg-readout">
+                      <div class="cg-swatch" id="cg-swatch-highlights"></div>
+                      <span class="cg-vals" id="cg-vals-highlights">—</span>
+                      <button class="cg-reset" onclick="resetWheel('highlights')" title="Reset">↺</button>
+                    </div>
+                    <div class="cg-lum-row"><span class="cg-lum-lbl">Lum</span><div style="flex:1"><input type="range" min="-100" max="100" step="1" value="0" data-key="cgHiLum" oninput="onSl(this)" style="height:3px"></div><span class="sl-val" id="sv-cgHiLum" ondblclick="resetSl('cgHiLum')" style="width:24px">0</span></div>
+                  </div>
+                </div>
+                <div style="margin-top:2px">
+                  <div class="sl-row"><span class="sl-label tt" data-tip="Zone overlap between shadows / midtones / highlights">Blending</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="50" data-key="cgBlend" oninput="onSl(this)"></div><span class="sl-val" id="sv-cgBlend" ondblclick="resetSl('cgBlend')">50</span></div>
+                  <div class="sl-row"><span class="sl-label tt" data-tip="Shift zone boundaries toward shadows or highlights">Balance</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="cgBalance" oninput="onSl(this)"></div><span class="sl-val" id="sv-cgBalance" ondblclick="resetSl('cgBalance')">0</span></div>
+                </div>
+                <div class="cg-preset-lbl">Quick Grades</div>
+                <div class="cg-preset-row" id="cg-preset-row"></div>
+                <button class="btn btn-ghost btn-sm" style="margin-top:5px;width:100%;justify-content:center" onclick="resetAllWheels()">↺ Reset Grading</button>
+              </div></div>
+
+              <!-- HSL -->
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">HSL / Color</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="hsl-tabs" id="hsl-tabs" style="gap:2px">
+                  <button class="hsl-tab on" data-ch="R" onclick="setHSLCh('R',this)"><span class="hsl-swatch" style="background:#D46060"></span>Red</button>
+                  <button class="hsl-tab" data-ch="O" onclick="setHSLCh('O',this)"><span class="hsl-swatch" style="background:#D48040"></span>Org</button>
+                  <button class="hsl-tab" data-ch="Y" onclick="setHSLCh('Y',this)"><span class="hsl-swatch" style="background:#C8C020"></span>Yel</button>
+                  <button class="hsl-tab" data-ch="G" onclick="setHSLCh('G',this)"><span class="hsl-swatch" style="background:#4AAD60"></span>Grn</button>
+                  <button class="hsl-tab" data-ch="Aq" onclick="setHSLCh('Aq',this)"><span class="hsl-swatch" style="background:#30A8C0"></span>Aq</button>
+                  <button class="hsl-tab" data-ch="B" onclick="setHSLCh('B',this)"><span class="hsl-swatch" style="background:#5A80D4"></span>Blu</button>
+                  <button class="hsl-tab" data-ch="Pu" onclick="setHSLCh('Pu',this)"><span class="hsl-swatch" style="background:#8B6ED4"></span>Pur</button>
+                  <button class="hsl-tab" data-ch="Ma" onclick="setHSLCh('Ma',this)"><span class="hsl-swatch" style="background:#D450A0"></span>Mag</button>
+                </div>
+                <div id="hsl-sliders" style="margin-top:4px">
+                  <div class="sl-row"><span class="sl-label tt" data-tip="Shift the hue of this color range">Hue</span><div class="sl-wrap"><input type="range" min="-180" max="180" step="1" value="0" id="hsl-hue" oninput="onHSL('hue',this)"></div><span class="sl-val" id="sv-hsl-hue" ondblclick="resetHSL('hue')">0</span></div>
+                  <div class="sl-row"><span class="sl-label tt" data-tip="Boost or reduce saturation of this color">Saturation</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" id="hsl-sat" oninput="onHSL('sat',this)"></div><span class="sl-val" id="sv-hsl-sat" ondblclick="resetHSL('sat')">0</span></div>
+                  <div class="sl-row"><span class="sl-label tt" data-tip="Brighten or darken this color range">Luminance</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" id="hsl-lum" oninput="onHSL('lum',this)"></div><span class="sl-val" id="sv-hsl-lum" ondblclick="resetHSL('lum')">0</span></div>
+                </div>
+                <div style="display:flex;gap:4px;margin-top:6px">
+                  <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="resetHSLChannel()">↺ Reset Channel</button>
+                  <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="resetAllHSL()">↺ Reset All HSL</button>
+                </div>
+              </div></div>
+
+              <!-- CHANNEL MIXER -->
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Channel Mixer</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div style="font-size:10px;color:var(--text-3);margin-bottom:8px;line-height:1.5">Control how much each source channel (R/G/B) contributes to each output channel. Identity = diagonal 100.</div>
+                <div style="display:grid;grid-template-columns:32px 1fr 28px;gap:3px 6px;align-items:center">
+                  <div style="grid-column:1/-1;display:grid;grid-template-columns:32px 1fr 28px;gap:3px 6px;padding-bottom:4px;border-bottom:1px solid var(--border);margin-bottom:2px">
+                    <span style="font-size:9px;color:var(--text-3);text-align:right">Out</span>
+                    <span style="font-size:9px;color:var(--text-3);text-align:center">← Source blend →</span>
+                    <span></span>
+                  </div>
+                  <!-- R out -->
+                  <span style="color:#D46060;font-size:10.5px;font-weight:600;text-align:right">R→</span>
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">R</span><input type="range" min="-200" max="200" step="1" value="100" data-key="cmRR" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmRR" style="width:28px;font-size:9.5px;color:#D46060">100</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">G</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmRG" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmRG" style="width:28px;font-size:9.5px">0</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">B</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmRB" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmRB" style="width:28px;font-size:9.5px">0</span></div>
+                  </div>
+                  <div style="font-size:9px;font-family:'DM Mono',monospace;color:#D46060;opacity:.7" id="cm-sum-r">100</div>
+                  <!-- G out -->
+                  <span style="color:#4AAD60;font-size:10.5px;font-weight:600;text-align:right">G→</span>
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">R</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmGR" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmGR" style="width:28px;font-size:9.5px">0</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">G</span><input type="range" min="-200" max="200" step="1" value="100" data-key="cmGG" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmGG" style="width:28px;font-size:9.5px;color:#4AAD60">100</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">B</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmGB" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmGB" style="width:28px;font-size:9.5px">0</span></div>
+                  </div>
+                  <div style="font-size:9px;font-family:'DM Mono',monospace;color:#4AAD60;opacity:.7" id="cm-sum-g">100</div>
+                  <!-- B out -->
+                  <span style="color:#5A80D4;font-size:10.5px;font-weight:600;text-align:right">B→</span>
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">R</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmBR" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmBR" style="width:28px;font-size:9.5px">0</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">G</span><input type="range" min="-200" max="200" step="1" value="0" data-key="cmBG" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmBG" style="width:28px;font-size:9.5px">0</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-3);width:12px">B</span><input type="range" min="-200" max="200" step="1" value="100" data-key="cmBB" oninput="onSl(this);updCMReadout()" style="flex:1;height:2px"><span class="sl-val" id="sv-cmBB" style="width:28px;font-size:9.5px;color:#5A80D4">100</span></div>
+                  </div>
+                  <div style="font-size:9px;font-family:'DM Mono',monospace;color:#5A80D4;opacity:.7" id="cm-sum-b">100</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="resetMixer()">↺ Reset Mixer</button>
+              </div></div>
+            </div>
+            <!-- TONE TAB -->
+            <div id="tab-tone" style="display:none">
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Tone Curve</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="cc-tabs">
+                  <button class="cc-tab on lum" onclick="setCurveCh('lum',this)">RGB</button>
+                  <button class="cc-tab r" onclick="setCurveCh('r',this)">R</button>
+                  <button class="cc-tab g" onclick="setCurveCh('g',this)">G</button>
+                  <button class="cc-tab b" onclick="setCurveCh('b',this)">B</button>
+                </div>
+                <div class="tc-wrap"><canvas id="tc-canvas" width="244" height="120"></canvas></div>
+                <div class="tc-note">Click to add point · Drag to move · Double-click to remove</div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Split Toning</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label">Hi Hue</span><div class="sl-wrap"><input type="range" min="0" max="360" step="1" value="0" data-key="stHiH" oninput="onSl(this)"></div><span class="sl-val" id="sv-stHiH" ondblclick="resetSl('stHiH')">0</span></div>
+                <div class="sl-row"><span class="sl-label">Hi Sat</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="stHiS" oninput="onSl(this)"></div><span class="sl-val" id="sv-stHiS" ondblclick="resetSl('stHiS')">0</span></div>
+                <div class="sl-row"><span class="sl-label">Sh Hue</span><div class="sl-wrap"><input type="range" min="0" max="360" step="1" value="0" data-key="stShH" oninput="onSl(this)"></div><span class="sl-val" id="sv-stShH" ondblclick="resetSl('stShH')">0</span></div>
+                <div class="sl-row"><span class="sl-label">Sh Sat</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="stShS" oninput="onSl(this)"></div><span class="sl-val" id="sv-stShS" ondblclick="resetSl('stShS')">0</span></div>
+                <div class="sl-row"><span class="sl-label">Balance</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="stBal" oninput="onSl(this)"></div><span class="sl-val" id="sv-stBal" ondblclick="resetSl('stBal')">0</span></div>
+              </div></div>
+            </div>
+            <!-- DETAIL TAB -->
+            <div id="tab-detail" style="display:none">
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Sharpening</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Edge sharpening amount">Amount</span><div class="sl-wrap"><input type="range" min="0" max="150" step="1" value="0" data-key="shpAmt" oninput="onSl(this)"></div><span class="sl-val" id="sv-shpAmt" ondblclick="resetSl('shpAmt')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Sharpening kernel radius">Radius</span><div class="sl-wrap"><input type="range" min="0.5" max="3" step="0.1" value="1" data-key="shpRad" oninput="onSl(this)"></div><span class="sl-val" id="sv-shpRad" ondblclick="resetSl('shpRad')">1</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Preserve detail while sharpening">Detail</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="25" data-key="shpDet" oninput="onSl(this)"></div><span class="sl-val" id="sv-shpDet" ondblclick="resetSl('shpDet')">25</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Protect smooth areas from sharpening">Masking</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="shpMask" oninput="onSl(this)"></div><span class="sl-val" id="sv-shpMask" ondblclick="resetSl('shpMask')">0</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Noise Reduction</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Luminance noise reduction">Luminance</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="nrLum" oninput="onSl(this)"></div><span class="sl-val" id="sv-nrLum" ondblclick="resetSl('nrLum')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Detail preservation during NR">NR Detail</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="50" data-key="nrDet" oninput="onSl(this)"></div><span class="sl-val" id="sv-nrDet" ondblclick="resetSl('nrDet')">50</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Chroma/color noise reduction">Color NR</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="25" data-key="nrCol" oninput="onSl(this)"></div><span class="sl-val" id="sv-nrCol" ondblclick="resetSl('nrCol')">25</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Lens Corrections</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Fix chromatic aberration fringing">Defringe</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="lcFringe" oninput="onSl(this)"></div><span class="sl-val" id="sv-lcFringe" ondblclick="resetSl('lcFringe')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Barrel or pincushion distortion">Distort</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="lcDist" oninput="onSl(this)"></div><span class="sl-val" id="sv-lcDist" ondblclick="resetSl('lcDist')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Edge brightness falloff correction">Falloff</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="lcFalloff" oninput="onSl(this)"></div><span class="sl-val" id="sv-lcFalloff" ondblclick="resetSl('lcFalloff')">0</span></div>
+              </div></div>
+            </div>
+            <!-- EFFECTS TAB -->
+            <div id="tab-effects" style="display:none">
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Vignette</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Negative = darken edges, positive = lighten">Amount</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="vigAmt" oninput="onSl(this)"></div><span class="sl-val" id="sv-vigAmt" ondblclick="resetSl('vigAmt')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Vignette size from center outward">Midpoint</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="50" data-key="vigMid" oninput="onSl(this)"></div><span class="sl-val" id="sv-vigMid" ondblclick="resetSl('vigMid')">50</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Shape from round to square">Roundness</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="vigRound" oninput="onSl(this)"></div><span class="sl-val" id="sv-vigRound" ondblclick="resetSl('vigRound')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Soften the vignette edge">Feather</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="50" data-key="vigFeat" oninput="onSl(this)"></div><span class="sl-val" id="sv-vigFeat" ondblclick="resetSl('vigFeat')">50</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Film Grain</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Grain intensity">Amount</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="grainAmt" oninput="onSl(this)"></div><span class="sl-val" id="sv-grainAmt" ondblclick="resetSl('grainAmt')">0</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Grain particle size">Size</span><div class="sl-wrap"><input type="range" min="1" max="50" step="1" value="25" data-key="grainSz" oninput="onSl(this)"></div><span class="sl-val" id="sv-grainSz" ondblclick="resetSl('grainSz')">25</span></div>
+                <div class="sl-row"><span class="sl-label tt" data-tip="Grain roughness and randomness">Roughness</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="50" data-key="grainRgh" oninput="onSl(this)"></div><span class="sl-val" id="sv-grainRgh" ondblclick="resetSl('grainRgh')">50</span></div>
+              </div></div>
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Glow &amp; Haze</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div class="sl-row"><span class="sl-label tt" data-tip="Highlight bloom / glow effect">Glow</span><div class="sl-wrap"><input type="range" min="0" max="100" step="1" value="0" data-key="glow" oninput="onSl(this)"></div><span class="sl-val" id="sv-glow" ondblclick="resetSl('glow')">0</span></div>
+              </div></div>
+            </div>
+            <!-- CALIB TAB -->
+            <div id="tab-calib" style="display:none">
+              <div class="prs"><div class="prs-head" onclick="togglePRS(this)"><span class="prs-title">Camera Calibration</span><span class="prs-arr open">▶</span></div>
+              <div class="prs-body">
+                <div style="font-size:10px;color:var(--text-3);margin-bottom:6px;line-height:1.5">Fine-tune the native RGB channel interpretation. Useful for camera profile matching.</div>
+                <div class="sl-row"><span class="sl-label">R Hue</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calRH" oninput="onSl(this)"></div><span class="sl-val" id="sv-calRH" ondblclick="resetSl('calRH')">0</span></div>
+                <div class="sl-row"><span class="sl-label">R Sat</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calRS" oninput="onSl(this)"></div><span class="sl-val" id="sv-calRS" ondblclick="resetSl('calRS')">0</span></div>
+                <div class="sl-row"><span class="sl-label">G Hue</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calGH" oninput="onSl(this)"></div><span class="sl-val" id="sv-calGH" ondblclick="resetSl('calGH')">0</span></div>
+                <div class="sl-row"><span class="sl-label">G Sat</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calGS" oninput="onSl(this)"></div><span class="sl-val" id="sv-calGS" ondblclick="resetSl('calGS')">0</span></div>
+                <div class="sl-row"><span class="sl-label">B Hue</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calBH" oninput="onSl(this)"></div><span class="sl-val" id="sv-calBH" ondblclick="resetSl('calBH')">0</span></div>
+                <div class="sl-row"><span class="sl-label">B Sat</span><div class="sl-wrap"><input type="range" min="-100" max="100" step="1" value="0" data-key="calBS" oninput="onSl(this)"></div><span class="sl-val" id="sv-calBS" ondblclick="resetSl('calBS')">0</span></div>
+              </div></div>
+            </div>
+          </div><!-- /pr-scroll -->
+          <div class="pr-acts">
+            <button class="btn btn-ghost" onclick="resetAll()" style="flex:1;justify-content:center"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="margin-right:4px"><path d="M2 5.5A3.5 3.5 0 1 1 5.5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M2 3v2.5h2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset All</button>
+            <button class="btn btn-accent" onclick="exportCurrent()" style="flex:1;justify-content:center"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="margin-right:4px"><path d="M5.5 1v7M2 5l3.5 3.5L9 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="1" y1="10" x2="10" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Export</button>
+          </div>
+        </div><!-- /panel-right -->
+      </div><!-- /dev-inner -->
+      <div id="filmstrip"></div>
+    </div><!-- /view-develop -->
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<div id="batch-bar">
+  <span id="batch-count">0 selected</span><div class="bb-sep"></div>
+  <button class="bb-btn" onclick="batchOp('pick')">Pick</button>
+  <button class="bb-btn" onclick="batchOp('reject')">Reject</button>
+  <button class="bb-btn" onclick="batchOp('star5')">5-Star</button>
+  <button class="bb-btn" onclick="batchExport()">Export</button>
+  <button class="bb-btn bb-del" onclick="batchOp('delete')">Delete</button>
+  <div class="bb-sep"></div>
+  <button class="bb-btn" onclick="clearBatch()" style="font-size:13px;padding:4px 9px">✕</button>
+</div>
+<div id="drop-ov"><div class="do-msg"><div class="do-icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="10" width="40" height="30" rx="4" stroke="currentColor" stroke-width="2"/><path d="M24 20v10M19 25l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="do-text">Drop to import</div></div></div>
+<div id="shortcuts-modal" onclick="if(event.target.id==='shortcuts-modal')toggleShortcuts()">
+  <div class="sm-box">
+    <div class="sm-title">Keyboard Shortcuts <button class="sm-close" onclick="toggleShortcuts()">✕</button></div>
+    <div class="sm-group"><div class="sm-gtitle">Navigation</div>
+      <div class="sm-row"><span class="sm-desc">Library / Develop</span><div class="sm-keys"><span class="kbd">L</span><span class="kbd">D</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Previous / Next photo</span><div class="sm-keys"><span class="kbd">←</span><span class="kbd">→</span></div></div>
+    </div>
+    <div class="sm-group"><div class="sm-gtitle">Rating & Flagging</div>
+      <div class="sm-row"><span class="sm-desc">Pick / Reject</span><div class="sm-keys"><span class="kbd">P</span><span class="kbd">X</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Set stars / clear</span><div class="sm-keys"><span class="kbd">1</span>–<span class="kbd">5</span><span class="kbd">0</span></div></div>
+    </div>
+    <div class="sm-group"><div class="sm-gtitle">Develop</div>
+      <div class="sm-row"><span class="sm-desc">Reset all edits</span><div class="sm-keys"><span class="kbd">R</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Before/After split compare</span><div class="sm-keys"><span class="kbd">\</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Crop tool</span><div class="sm-keys"><span class="kbd">C</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Zoom toggle</span><div class="sm-keys"><span class="kbd">Z</span></div></div>
+    </div>
+    <div class="sm-group"><div class="sm-gtitle">General</div>
+      <div class="sm-row"><span class="sm-desc">Import photos</span><div class="sm-keys"><span class="kbd">I</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Export current photo</span><div class="sm-keys"><span class="kbd">E</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Select all (batch)</span><div class="sm-keys"><span class="kbd">⌘A</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Delete selected</span><div class="sm-keys"><span class="kbd">Del</span></div></div>
+      <div class="sm-row"><span class="sm-desc">This help screen</span><div class="sm-keys"><span class="kbd">?</span></div></div>
+      <div class="sm-row"><span class="sm-desc">Close / Cancel</span><div class="sm-keys"><span class="kbd">Esc</span></div></div>
+    </div>
+    <div style="font-size:10px;color:var(--text-3);margin-top:8px;text-align:center;line-height:1.6">Double-click any slider value to reset it to default · Shift+click photos to multi-select</div>
+  </div>
+</div>
+<div id="toast-wrap"></div>
+<script>
+'use strict';
+const HSL_CHS=['R','O','Y','G','Aq','B','Pu','Ma'];
+function mkHSL(){const o={};HSL_CHS.forEach(c=>{o[c]={hue:0,sat:0,lum:0};});return o;}
+const DEF={
+  exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,
+  temperature:0,tint:0,saturation:0,vibrance:0,clarity:0,dehaze:0,glow:0,
+  cgShadLum:0,cgMidLum:0,cgHiLum:0,cgBlend:50,cgBalance:0,
+  shpAmt:0,shpRad:1,shpDet:25,shpMask:0,
+  nrLum:0,nrDet:50,nrCol:25,
+  lcFringe:0,lcDist:0,lcFalloff:0,
+  vigAmt:0,vigMid:50,vigRound:0,vigFeat:50,
+  grainAmt:0,grainSz:25,grainRgh:50,
+  stHiH:0,stHiS:0,stShH:0,stShS:0,stBal:0,
+  cmRR:100,cmRG:0,cmRB:0,cmGR:0,cmGG:100,cmGB:0,cmBR:0,cmBG:0,cmBB:100,
+  calRH:0,calRS:0,calGH:0,calGS:0,calBH:0,calBS:0,
+};
+const S={
+  view:'library',photos:[],selected:null,filter:'all',
+  histLog:[],batchSel:new Set(),batchMode:false,
+  curveCh:'lum',
+  curves:{lum:[{x:0,y:0},{x:255,y:255}],r:[{x:0,y:0},{x:255,y:255}],g:[{x:0,y:0},{x:255,y:255}],b:[{x:0,y:0},{x:255,y:255}]},
+  hslCh:'R',histoCh:{r:true,g:true,b:true,l:true},
+  cgWheels:{shadows:{h:0,s:0},midtones:{h:0,s:0},highlights:{h:0,s:0}},
+  zoom:false,split:false,prTab:'basic',
+};
+
+/* ── UTILS ── */
+function gp(){return S.photos.find(p=>p.id===S.selected)||null;}
+function clamp(v,a=0,b=255){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function isEd(p){if(!p)return false;return Object.keys(DEF).some(k=>p.edits[k]!==(DEF[k]??0))||HSL_CHS.some(c=>p.hsl&&p.hsl[c]&&Object.values(p.hsl[c]).some(v=>v!==0));}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h,s,l=(mx+mn)/2;if(mx===mn){h=s=0;}else{const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h/=6;}return[h,s,l];}
+function hslToRgb(h,s,l){if(!s){const v=Math.round(l*255);return[v,v,v];}const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function hue2(t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}return[Math.round(hue2(h+1/3)*255),Math.round(hue2(h)*255),Math.round(hue2(h-1/3)*255)];}
+function hueToCh(h){if(h<22.5||h>=337.5)return'R';if(h<52.5)return'O';if(h<82.5)return'Y';if(h<142.5)return'G';if(h<192.5)return'Aq';if(h<262.5)return'B';if(h<302.5)return'Pu';return'Ma';}
+function getFiltered(){const now=Date.now();switch(S.filter){case'pick':return S.photos.filter(p=>p.flag==='pick');case'reject':return S.photos.filter(p=>p.flag==='reject');case'edited':return S.photos.filter(p=>isEd(p));case'unedited':return S.photos.filter(p=>!isEd(p));case'5star':return S.photos.filter(p=>p.stars===5);case'recent':return S.photos.filter(p=>now-p.imported<86400000*7);default:return S.photos;}}
+
+/* ── CSS FAST PREVIEW ── */
+function editsCSS(e){
+  const bright=1+(e.exposure*.25)+(e.highlights*.002)+(e.shadows*.001)+(e.whites*.002);
+  const cont=1+(e.contrast*.01);
+  const sat=1+(e.saturation*.012)+(e.vibrance*.008);
+  const sepia=Math.max(0,e.temperature*.003);
+  const hueR=e.tint*.4+e.temperature*-.25;
+  return`brightness(${bright.toFixed(3)}) contrast(${cont.toFixed(3)}) saturate(${sat.toFixed(3)}) sepia(${sepia.toFixed(3)}) hue-rotate(${hueR.toFixed(1)}deg)`;
+}
+
+/* ── PIXEL PIPELINE ── */
+function buildLUT(e){
+  const lut=new Uint8Array(256);
+  for(let i=0;i<256;i++){
+    let v=i/255;
+    v*=Math.pow(2,e.exposure);
+    const cf=1+(e.contrast/100)*.8;v=.5+cf*(v-.5);
+    if(v>.5)v+=(-e.highlights/100)*.5*(v-.5);
+    if(v<.5)v+=(e.shadows/100)*.5*(.5-v);
+    v+=e.whites*.002-e.blacks*.002;
+    if(e.dehaze>0)v*=(1+e.dehaze*.007);else v+=(e.dehaze*-.005)*(1-v);
+    lut[i]=clamp(Math.round(v*255));
+  }
+  return lut;
+}
+function buildCurveLUT(pts){
+  const sorted=[...pts].sort((a,b)=>a.x-b.x),out=new Uint8Array(256);
+  for(let i=0;i<256;i++){
+    let lo=sorted[0],hi=sorted[sorted.length-1];
+    for(let j=0;j<sorted.length-1;j++)if(sorted[j].x<=i&&sorted[j+1].x>=i){lo=sorted[j];hi=sorted[j+1];break;}
+    const t=hi.x===lo.x?0:(i-lo.x)/(hi.x-lo.x);
+    out[i]=clamp(Math.round(lo.y+(hi.y-lo.y)*t));
+  }
+  return out;
+}
+function applyPixels(src,photo){
+  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;
+  if(!W||!H)return null;
+  const oc=document.createElement('canvas');oc.width=W;oc.height=H;
+  const ctx=oc.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(src,0,0);
+  const id=ctx.getImageData(0,0,W,H),d=id.data,e=photo.edits,hsl=photo.hsl,cg=S.cgWheels;
+  const lut=buildLUT(e),cLum=buildCurveLUT(S.curves.lum),cR=buildCurveLUT(S.curves.r),cG=buildCurveLUT(S.curves.g),cB=buildCurveLUT(S.curves.b);
+  const tR=e.temperature*.8,tB=e.temperature*-.8,tintG=e.tint*-.4,tintR=e.tint*.2;
+  const satF=1+(e.saturation/100)*1.2,vibF=e.vibrance/100;
+  const hasMixer=e.cmRR!==100||e.cmRG||e.cmRB||e.cmGR||e.cmGG!==100||e.cmGB||e.cmBR||e.cmBG||e.cmBB!==100;
+  function wheelRGB(w){if(w.s<.01)return[0,0,0];const[wr,wg2,wb]=hslToRgb(w.h/360,Math.min(1,w.s),.5);return[(wr-128)/255,(wg2-128)/255,(wb-128)/255];}
+  const ws=wheelRGB(cg.shadows),wm=wheelRGB(cg.midtones),wh=wheelRGB(cg.highlights);
+  const blnd=(e.cgBlend||50)/100;
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g=d[i+1],b=d[i+2];
+    // Channel mixer
+    if(hasMixer){const nr=clamp((r*e.cmRR+g*e.cmGR+b*e.cmBR)/100),ng=clamp((r*e.cmRG+g*e.cmGG+b*e.cmBG)/100),nb=clamp((r*e.cmRB+g*e.cmGB+b*e.cmBB)/100);r=nr;g=ng;b=nb;}
+    // LUT
+    r=lut[r];g=lut[g];b=lut[b];
+    // Temperature/tint
+    r=clamp(r+tR+tintR);g=clamp(g+tintG);b=clamp(b+tB);
+    // Saturation/vibrance
+    const lumG=.299*r+.587*g+.114*b;
+    const chroma=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+    const netSat=satF*(1+vibF*(1-chroma*.85))-1+1;
+    r=clamp(lumG+(r-lumG)*netSat);g=clamp(lumG+(g-lumG)*netSat);b=clamp(lumG+(b-lumG)*netSat);
+    // HSL per-channel
+    if(hsl){let[h,s,l]=rgbToHsl(r,g,b);const ch=hueToCh(h*360),adj=hsl[ch];if(adj&&(adj.hue||adj.sat||adj.lum)){h=((h+adj.hue/360)+1)%1;s=clamp(s+adj.sat/100,0,1);l=clamp(l+adj.lum/100,0,1);[r,g,b]=hslToRgb(h,s,l);}}
+    // Color grading
+    const lum=(r+g+b)/3/255;
+    const sW=Math.max(0,1-lum/.3),hW=Math.max(0,lum/.7-1),mW=Math.max(0,1-Math.abs(lum-.5)/.4)*(1-sW*.5-hW*.5);
+    let dr=ws[0]*sW*blnd+wm[0]*mW*blnd+wh[0]*hW*blnd;
+    let dg=ws[1]*sW*blnd+wm[1]*mW*blnd+wh[1]*hW*blnd;
+    let db2=ws[2]*sW*blnd+wm[2]*mW*blnd+wh[2]*hW*blnd;
+    r=clamp(r+dr*80);g=clamp(g+dg*80);b=clamp(b+db2*80);
+    const la=(e.cgShadLum||0)/100*sW+(e.cgMidLum||0)/100*mW+(e.cgHiLum||0)/100*hW;
+    r=clamp(r+la*60);g=clamp(g+la*60);b=clamp(b+la*60);
+    // Clarity
+    if(e.clarity){const boost=e.clarity/100*.14;r=clamp(r+boost*(r-lumG));g=clamp(g+boost*(g-lumG));b=clamp(b+boost*(b-lumG));}
+    // Curves
+    r=cR[cLum[clamp(r)]];g=cG[cLum[clamp(g)]];b=cB[cLum[clamp(b)]];
+    d[i]=r;d[i+1]=g;d[i+2]=b;
+  }
+  // Noise reduction — separable box blur (H then V pass), much faster than naive O(r²)
+  if(e.nrLum>0){
+    const rad=Math.max(1,Math.round(e.nrLum/100*4)),str=e.nrLum/100*.75;
+    const tmp=new Uint8ClampedArray(d.length);
+    // Horizontal pass
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      let sr=0,sg=0,sb2=0,n=0;
+      const x0=Math.max(0,x-rad),x1=Math.min(W-1,x+rad);
+      for(let xi=x0;xi<=x1;xi++){const idx=(y*W+xi)*4;sr+=d[idx];sg+=d[idx+1];sb2+=d[idx+2];n++;}
+      const idx=(y*W+x)*4;tmp[idx]=sr/n;tmp[idx+1]=sg/n;tmp[idx+2]=sb2/n;tmp[idx+3]=d[idx+3];
+    }
+    // Vertical pass + blend
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      let sr=0,sg=0,sb2=0,n=0;
+      const y0=Math.max(0,y-rad),y1=Math.min(H-1,y+rad);
+      for(let yi=y0;yi<=y1;yi++){const idx=(yi*W+x)*4;sr+=tmp[idx];sg+=tmp[idx+1];sb2+=tmp[idx+2];n++;}
+      const idx=(y*W+x)*4;
+      d[idx]=Math.round(lerp(d[idx],sr/n,str));
+      d[idx+1]=Math.round(lerp(d[idx+1],sg/n,str));
+      d[idx+2]=Math.round(lerp(d[idx+2],sb2/n,str));
+    }
+  }
+  ctx.putImageData(id,0,0);
+  // Vignette
+  if(e.vigAmt!==0){const amt=e.vigAmt/100,mid=(e.vigMid||50)/100,feat=(e.vigFeat||50)/100,cx=W/2,cy=H/2,rx=cx*(1-mid*.5),ry=cy*(1-mid*.5);const gr=ctx.createRadialGradient(cx,cy,Math.min(rx,ry)*(1-feat)*.5,cx,cy,Math.max(rx,ry)*(1+feat*.5));gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,amt<0?`rgba(0,0,0,${Math.abs(amt)*.85})`:`rgba(255,255,255,${amt*.5})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+  // Grain
+  if(e.grainAmt>0){const gd2=ctx.getImageData(0,0,W,H),dd=gd2.data,amt2=e.grainAmt/100,rgh=(e.grainRgh||50)/100;for(let i=0;i<dd.length;i+=4){const n=(Math.random()-.5)*amt2*55*(0.5+rgh*.5);dd[i]=clamp(dd[i]+n);dd[i+1]=clamp(dd[i+1]+n);dd[i+2]=clamp(dd[i+2]+n);}ctx.putImageData(gd2,0,0);}
+  // Glow
+  if(e.glow>0){const tmp2=document.createElement('canvas');tmp2.width=W;tmp2.height=H;const tx=tmp2.getContext('2d');tx.filter=`blur(${Math.round(e.glow/100*12)}px)`;tx.drawImage(oc,0,0);ctx.globalAlpha=e.glow/100*.4;ctx.globalCompositeOperation='screen';ctx.drawImage(tmp2,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  return oc;
+}
+
+/* ── RENDER SCHEDULE ── */
+// We keep two resolutions per photo:
+//   photo.url      = full-res base64 (export only)
+//   photo.proxyUrl = downscaled <=2048px (all live editing)
+// This keeps the pixel loop fast even on 20MP photos.
+const MAX_PROXY=2048;
+
+let _rT=null,_cache=null,_rendering=false;
+
+function setRendering(on){
+  _rendering=on;
+  const area=document.getElementById('canvas-area');if(!area)return;
+  let spin=document.getElementById('render-spin');
+  if(on&&!spin){
+    spin=document.createElement('div');spin.id='render-spin';
+    spin.style.cssText='position:absolute;bottom:12px;right:12px;width:18px;height:18px;border:2px solid rgba(255,255,255,0.12);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;z-index:10;pointer-events:none';
+    area.appendChild(spin);
+  } else if(!on&&spin) spin.remove();
+}
+
+function schedRender(fast=false){
+  const p=gp(),img=document.getElementById('pd');
+  if(p&&img.complete&&img.naturalWidth)img.style.filter=editsCSS(p.edits);
+  if(!fast){clearTimeout(_rT);_rT=setTimeout(doRender,420);}
+}
+
+function doRender(){
+  const p=gp();if(!p)return;
+  const img=document.getElementById('pd');
+  if(!img.complete||!img.naturalWidth)return;
+  const renderId=p.id; // capture which photo we're rendering
+  setRendering(true);
+  const src=new Image();
+  src.onload=()=>{
+    // Bail if user switched to a different photo while we were loading
+    if(gp()?.id!==renderId){setRendering(false);return;}
+    try{
+      const c=applyPixels(src,p);
+      if(!c){setRendering(false);return;}
+      _cache=c;
+      // Only update display if still on same photo
+      if(gp()?.id===renderId){
+        img.onload=null; // prevent re-triggering render
+        img.src=c.toDataURL('image/jpeg',0.90);
+        img.style.filter='none';
+        if(S.split)updateSplit();
+        schedHisto(c);
+      }
+    }catch(e){console.warn('render:',e);}
+    finally{setRendering(false);}
+  };
+  src.onerror=()=>setRendering(false);
+  src.src=p.proxyUrl||p.url;
+}
+
+/* ── HISTOGRAM ── */
+let _hT=null;
+function schedHisto(src){clearTimeout(_hT);_hT=setTimeout(()=>drawHisto(src),100);}
+function drawHisto(src){
+  const cv=document.getElementById('histo-canvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#303040';ctx.fillRect(0,0,W,H);
+  const p=gp();if(!p)return;
+  const s2=src||document.getElementById('pd');if(!s2)return;
+  const tmp=document.createElement('canvas');tmp.width=200;tmp.height=133;
+  const tx=tmp.getContext('2d',{willReadFrequently:true});
+  try{tx.drawImage(s2,0,0,200,133);}catch(e){return;}
+  let data;try{data=tx.getImageData(0,0,200,133).data;}catch(e){return;}
+  const bins=W,rH=new Float32Array(bins),gH=new Float32Array(bins),bH=new Float32Array(bins),lH=new Float32Array(bins);
+  for(let i=0;i<data.length;i+=4){
+    if(S.histoCh.r)rH[Math.floor(data[i]/255*(bins-1))]++;
+    if(S.histoCh.g)gH[Math.floor(data[i+1]/255*(bins-1))]++;
+    if(S.histoCh.b)bH[Math.floor(data[i+2]/255*(bins-1))]++;
+    if(S.histoCh.l)lH[Math.floor((data[i]*.299+data[i+1]*.587+data[i+2]*.114)/255*(bins-1))]++;
+  }
+  const mx=Math.max(...rH,...gH,...bH,...lH,1);
+  function ch(arr,col){ctx.beginPath();ctx.moveTo(0,H);for(let i=0;i<bins;i++)ctx.lineTo(i,H-(arr[i]/mx)*H*.92);ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+  if(S.histoCh.l)ch(lH,'rgba(160,155,145,0.35)');
+  if(S.histoCh.r)ch(rH,'rgba(212,90,90,0.42)');
+  if(S.histoCh.g)ch(gH,'rgba(74,173,96,0.38)');
+  if(S.histoCh.b)ch(bH,'rgba(90,128,212,0.42)');
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+  [.25,.5,.75].forEach(t=>{ctx.beginPath();ctx.moveTo(t*W,0);ctx.lineTo(t*W,H);ctx.stroke();});
+  const ev=p.edits.exposure||0;
+  document.getElementById('ev-pill').textContent=`EV ${ev>=0?'+':''}${ev.toFixed(1)}`;
+  document.getElementById('ci-ev').textContent=`${ev>=0?'+':''}${ev.toFixed(2)}`;
+}
+function toggleHCh(ch,el){S.histoCh[ch]=!S.histoCh[ch];el.classList.toggle('on',S.histoCh[ch]);schedHisto();}
+
+/* ── TONE CURVE ── */
+let _cd=null;
+const tcEl=document.getElementById('tc-canvas');
+function drawCurve(){
+  const ctx=tcEl.getContext('2d'),W=tcEl.width,H=tcEl.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#303040';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  [64,128,192].forEach(v=>{ctx.beginPath();ctx.moveTo(v/255*W,0);ctx.lineTo(v/255*W,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,H-v/255*H);ctx.lineTo(W,H-v/255*H);ctx.stroke();});
+  ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();
+  const ch=S.curveCh,pts=[...S.curves[ch]].sort((a,b)=>a.x-b.x);
+  const cols={lum:'#D4924A',r:'#D46060',g:'#4AAD60',b:'#5A80D4'};
+  ctx.strokeStyle=cols[ch];ctx.lineWidth=1.8;ctx.beginPath();
+  pts.forEach((p,i)=>{const cx=p.x/255*W,cy=H-p.y/255*H;i===0?ctx.moveTo(cx,cy):ctx.lineTo(cx,cy);});ctx.stroke();
+  pts.forEach(p=>{const cx=p.x/255*W,cy=H-p.y/255*H;ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='rgba(24,24,32,0.9)';ctx.fill();ctx.strokeStyle=cols[ch];ctx.lineWidth=1.5;ctx.stroke();});
+}
+tcEl.addEventListener('mousedown',e=>{
+  const r=tcEl.getBoundingClientRect(),mx=(e.clientX-r.left)*(tcEl.width/r.width),my=(e.clientY-r.top)*(tcEl.height/r.height),W=tcEl.width,H=tcEl.height,pts=S.curves[S.curveCh];
+  let hit=null,hd=Infinity;pts.forEach((p,i)=>{const d=Math.hypot(mx-p.x/255*W,my-(H-p.y/255*H));if(d<12&&d<hd){hd=d;hit=i;}});
+  if(hit!==null)_cd=hit;else{pts.push({x:clamp(Math.round(mx/W*255)),y:clamp(Math.round((H-my)/H*255))});_cd=pts.length-1;drawCurve();}
+});
+tcEl.addEventListener('mousemove',e=>{
+  if(_cd===null)return;const r=tcEl.getBoundingClientRect(),mx=(e.clientX-r.left)*(tcEl.width/r.width),my=(e.clientY-r.top)*(tcEl.height/r.height),W=tcEl.width,H=tcEl.height;
+  S.curves[S.curveCh][_cd]={x:clamp(Math.round(mx/W*255)),y:clamp(Math.round((H-my)/H*255))};drawCurve();schedRender(true);
+});
+tcEl.addEventListener('mouseup',()=>{if(_cd!==null){addHist('Tone Curve');_cd=null;}});
+tcEl.addEventListener('dblclick',e=>{
+  const r=tcEl.getBoundingClientRect(),mx=(e.clientX-r.left)*(tcEl.width/r.width),my=(e.clientY-r.top)*(tcEl.height/r.height),W=tcEl.width,H=tcEl.height,pts=S.curves[S.curveCh];
+  let hit=null,hd=Infinity;pts.forEach((p,i)=>{const d=Math.hypot(mx-p.x/255*W,my-(H-p.y/255*H));if(d<12&&d<hd&&i>0&&i<pts.length-1){hd=d;hit=i;}});
+  if(hit!==null){pts.splice(hit,1);drawCurve();}
+});
+function setCurveCh(ch,el){S.curveCh=ch;document.querySelectorAll('.cc-tab').forEach(b=>b.classList.remove('on'));el&&el.classList.add('on');drawCurve();}
+
+/* ── LIGHT TAB ── */
+const LC_ZONES={blacks:20,shadows:64,midtones:128,highlights:192,whites:235};
+let _lcZones={blacks:0,shadows:0,midtones:0,highlights:0,whites:0};
+
+function setLightMode(mode){
+  const isSliders=mode==='sliders';
+  document.getElementById('lm-sliders-body').style.display=isSliders?'block':'none';
+  document.getElementById('lm-curve-body').style.display=isSliders?'none':'block';
+  document.getElementById('lm-sliders').classList.toggle('on',isSliders);
+  document.getElementById('lm-curve').classList.toggle('on',!isSliders);
+  if(!isSliders){drawLightCurve();syncLCZoneSliders();}
+}
+
+function getLCPoints(){
+  const pts=[{x:0,y:0},{x:255,y:255}];
+  Object.keys(LC_ZONES).forEach(zone=>{
+    const xv=LC_ZONES[zone];
+    const yv=clamp(xv+Math.round(_lcZones[zone]*1.2));
+    pts.push({x:xv,y:yv});
+  });
+  return pts;
+}
+
+function drawLightCurve(){
+  const cv=document.getElementById('lc-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,W,0);
+  bg.addColorStop(0,'#1a1a22');bg.addColorStop(1,'#2a2a34');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Zone bands
+  const bands=[{x:0,w:.14,col:'rgba(8,8,16,0.4)'},{x:.14,w:.18,col:'rgba(25,25,42,0.2)'},{x:.32,w:.24,col:'rgba(35,35,50,0.15)'},{x:.56,w:.22,col:'rgba(55,50,40,0.15)'},{x:.78,w:.22,col:'rgba(75,68,50,0.22)'}];
+  bands.forEach((b,i)=>{ctx.fillStyle=b.col;ctx.fillRect(b.x*W,0,b.w*W,H);if(i>0){ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(b.x*W,0);ctx.lineTo(b.x*W,H);ctx.stroke();}});
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  [64,128,192].forEach(v=>{ctx.beginPath();ctx.moveTo(v/255*W,0);ctx.lineTo(v/255*W,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,H-v/255*H);ctx.lineTo(W,H-v/255*H);ctx.stroke();});
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();
+  // Curve
+  const sorted=getLCPoints().sort((a,b)=>a.x-b.x);
+  ctx.beginPath();ctx.moveTo(0,H);
+  sorted.forEach((p,i)=>{const cx=p.x/255*W,cy=H-p.y/255*H;i===0?ctx.lineTo(cx,cy):ctx.lineTo(cx,cy);});
+  ctx.lineTo(W,0);ctx.lineTo(W,H);ctx.closePath();
+  const fill=ctx.createLinearGradient(0,0,0,H);fill.addColorStop(0,'rgba(212,146,74,0.2)');fill.addColorStop(1,'rgba(212,146,74,0.03)');
+  ctx.fillStyle=fill;ctx.fill();
+  ctx.strokeStyle='#D4924A';ctx.lineWidth=2;ctx.beginPath();
+  sorted.forEach((p,i)=>{const cx=p.x/255*W,cy=H-p.y/255*H;i===0?ctx.moveTo(cx,cy):ctx.lineTo(cx,cy);});ctx.stroke();
+  // Zone dots
+  Object.keys(LC_ZONES).forEach(zone=>{
+    const xv=LC_ZONES[zone],yv=clamp(xv+Math.round(_lcZones[zone]*1.2));
+    const cx=xv/255*W,cy=H-yv/255*H;
+    ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,4.5,0,Math.PI*2);
+    ctx.fillStyle=_lcZones[zone]!==0?'#D4924A':'rgba(200,196,188,0.75)';ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1.2;ctx.stroke();
+  });
+}
+
+function syncLCZoneSliders(){
+  Object.keys(_lcZones).forEach(zone=>{
+    const sl=document.getElementById('lc-'+zone),vl=document.getElementById('lcv-'+zone);
+    if(sl)sl.value=_lcZones[zone];
+    if(vl){vl.textContent=_lcZones[zone];vl.className='lt-sl-val'+(_lcZones[zone]!==0?' changed':'');}
+  });
+}
+
+function drawLightPreview(){
+  const cv=document.getElementById('lc-preview');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  // bg
+  const bg=ctx.createLinearGradient(0,0,W,0);bg.addColorStop(0,'#1a1a22');bg.addColorStop(1,'#2a2a34');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // diagonal guide
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();
+  // build a simple tone curve from slider values
+  const p=gp();if(!p){ctx.strokeStyle='rgba(212,146,74,0.3)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,0);ctx.stroke();return;}
+  const e=p.edits;
+  // sample 32 points across 0-255, apply simplified tone mapping
+  const pts=[];
+  for(let i=0;i<=32;i++){
+    let x=i/32*255,y=x;
+    // exposure
+    y=y*Math.pow(2,e.exposure||0);
+    // highlights (upper 3/4)
+    const hm=Math.max(0,(x-128)/127);y+=hm*(e.highlights||0)*0.8;
+    // shadows (lower 1/2)
+    const sm=Math.max(0,(127-x)/127);y+=sm*(e.shadows||0)*0.8;
+    // whites (x>192)
+    if(x>192)y+=(e.whites||0)*((x-192)/63)*0.6;
+    // blacks (x<64)
+    if(x<64)y+=(e.blacks||0)*((64-x)/64)*0.6;
+    // contrast
+    const cf=(e.contrast||0)/100;y=128+(y-128)*(1+cf*0.7);
+    pts.push({x,y:Math.max(0,Math.min(255,y))});
+  }
+  // draw fill
+  ctx.beginPath();ctx.moveTo(0,H);
+  pts.forEach(p2=>ctx.lineTo(p2.x/255*W,H-p2.y/255*H));
+  ctx.lineTo(W,0);ctx.lineTo(W,H);ctx.closePath();
+  const fill=ctx.createLinearGradient(0,0,0,H);fill.addColorStop(0,'rgba(212,146,74,0.2)');fill.addColorStop(1,'rgba(212,146,74,0.03)');
+  ctx.fillStyle=fill;ctx.fill();
+  // draw line
+  ctx.strokeStyle='rgba(212,146,74,0.85)';ctx.lineWidth=1.5;ctx.beginPath();
+  pts.forEach((p2,i)=>i===0?ctx.moveTo(p2.x/255*W,H-p2.y/255*H):ctx.lineTo(p2.x/255*W,H-p2.y/255*H));
+  ctx.stroke();
+}
+
+function onLCZone(zone,inp){
+  _lcZones[zone]=parseInt(inp.value);
+  const vl=document.getElementById('lcv-'+zone);if(vl){vl.textContent=_lcZones[zone];vl.className='sl-val'+(_lcZones[zone]!==0?' changed':'');}
+  S.curves.lum=getLCPoints();drawLightCurve();drawCurve();schedRender(true);
+  clearTimeout(window._lcT);window._lcT=setTimeout(()=>{addHist('Light curve '+zone);schedAutoSave();},700);
+}
+
+function resetLCZone(zone){
+  _lcZones[zone]=0;
+  const sl=document.getElementById('lc-'+zone);if(sl)sl.value=0;
+  const vl=document.getElementById('lcv-'+zone);if(vl){vl.textContent=0;vl.className='sl-val';}
+  S.curves.lum=getLCPoints();drawLightCurve();drawCurve();schedRender(true);addHist('Reset LC '+zone);
+}
+
+function resetLightCurve(){
+  Object.keys(_lcZones).forEach(z=>_lcZones[z]=0);
+  S.curves.lum=[{x:0,y:0},{x:255,y:255}];
+  syncLCZoneSliders();drawLightCurve();drawCurve();schedRender();addHist('Reset Light Curve');schedAutoSave();showToast('Light curve reset','\u21ba');
+}
+
+function resetLightSliders(){
+  const p=gp();if(!p)return;
+  ['exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze'].forEach(k=>{p.edits[k]=DEF[k];});
+  syncSliders();schedRender();addHist('Reset Light');schedAutoSave();showToast('Light sliders reset','\u21ba');
+}
+
+function autoLight(){
+  const p=gp();if(!p)return;
+  const img=document.getElementById('pd');
+  try{
+    const tmp=document.createElement('canvas');tmp.width=64;tmp.height=64;
+    const tx=tmp.getContext('2d',{willReadFrequently:true});tx.drawImage(img,0,0,64,64);
+    const data=tx.getImageData(0,0,64,64).data;
+    let sum=0,n=0;for(let i=0;i<data.length;i+=4){sum+=data[i]*.299+data[i+1]*.587+data[i+2]*.114;n++;}
+    const avg=sum/n;
+    const delta=(118-avg)/255;
+    p.edits.exposure=parseFloat(clamp(p.edits.exposure+(delta*2.5),-5,5).toFixed(2));
+    if(avg<60)p.edits.shadows=Math.min(50,p.edits.shadows+20);
+    if(avg>200)p.edits.highlights=Math.max(-50,p.edits.highlights-20);
+    syncSliders();schedRender();addHist('Auto Light');schedAutoSave();showToast('Auto light applied','\u2726');
+  }catch(e){showToast('Auto failed \u2014 select a photo first','\u26a0');}
+}
+
+(()=>{
+  let _lcdrag=null;
+  function lcEl(){return document.getElementById('lc-canvas');}
+  function getNearestZone(mx,my,W,H){let best=null,bd=Infinity;Object.keys(LC_ZONES).forEach(zone=>{const xv=LC_ZONES[zone],yv=clamp(xv+Math.round(_lcZones[zone]*1.2));const cx=xv/255*W,cy=H-yv/255*H;const d=Math.hypot(mx-cx,my-cy);if(d<18&&d<bd){bd=d;best=zone;}});return best;}
+  document.addEventListener('mousedown',e=>{const cv=lcEl();if(!cv||e.target!==cv)return;const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*(cv.width/r.width),my=(e.clientY-r.top)*(cv.height/r.height);_lcdrag=getNearestZone(mx,my,cv.width,cv.height);});
+  document.addEventListener('mousemove',e=>{if(!_lcdrag)return;const cv=lcEl();if(!cv)return;const r=cv.getBoundingClientRect(),my=(e.clientY-r.top)*(cv.height/r.height),H=cv.height;const yv=clamp(Math.round((H-my)/H*255));const base=LC_ZONES[_lcdrag];_lcZones[_lcdrag]=clamp(Math.round((yv-base)/1.2),-100,100);syncLCZoneSliders();S.curves.lum=getLCPoints();drawLightCurve();drawCurve();schedRender(true);});
+  document.addEventListener('mouseup',()=>{if(_lcdrag){addHist('Light curve '+_lcdrag);schedAutoSave();_lcdrag=null;}});
+})();
+
+/* ── COLOR GRADING WHEELS ── */
+const CG_GRADES=[
+  {id:'neutral',name:'Neutral',s:{h:0,s:0},m:{h:0,s:0},hi:{h:0,s:0}},
+  {id:'teal-orange',name:'Teal/Orange',s:{h:187,s:.55},m:{h:0,s:0},hi:{h:32,s:.45}},
+  {id:'warm-shadows',name:'Warm Sh.',s:{h:35,s:.4},m:{h:0,s:0},hi:{h:0,s:0}},
+  {id:'cool-hi',name:'Cool Hi.',s:{h:0,s:0},m:{h:0,s:0},hi:{h:210,s:.38}},
+  {id:'cross',name:'Cross Pro.',s:{h:240,s:.3},m:{h:0,s:0},hi:{h:45,s:.28}},
+  {id:'desaturate',name:'Desaturate',s:{h:0,s:0},m:{h:0,s:0},hi:{h:0,s:0},lumS:-12,lumH:8},
+  {id:'golden-sh',name:'Golden Sh.',s:{h:42,s:.6},m:{h:38,s:.15},hi:{h:0,s:0}},
+  {id:'moody-blue',name:'Moody Blue',s:{h:220,s:.4},m:{h:215,s:.12},hi:{h:40,s:.15}},
+  {id:'green-fade',name:'Green Fade',s:{h:130,s:.25},m:{h:125,s:.08},hi:{h:0,s:0}},
+];
+function initWheels(){
+  ['shadows','midtones','highlights'].forEach(n=>{
+    const c=document.getElementById(`cg-${n}`);if(!c)return;
+    drawWheel(c,S.cgWheels[n]);let drag=false;
+    c.addEventListener('mousedown',e=>{drag=true;moveWheel(e,c,n);e.preventDefault();});
+    c.addEventListener('mousemove',e=>{if(drag)moveWheel(e,c,n);});
+    c.addEventListener('mouseup',()=>{if(drag){addHist(`CG ${n}`);schedAutoSave();drag=false;}});
+    c.addEventListener('mouseleave',()=>{drag=false;});
+    c.addEventListener('dblclick',()=>{resetWheel(n);});
+    c.addEventListener('contextmenu',e=>{e.preventDefault();resetWheel(n);});
+  });
+  // init grading presets
+  const row=document.getElementById('cg-preset-row');
+  if(row){CG_GRADES.forEach(g=>{const b=document.createElement('button');b.className='cg-preset';b.id=`cgp-${g.id}`;b.textContent=g.name;b.onclick=()=>applyCGGrade(g);row.appendChild(b);});}
+  updAllWheelReadouts();
+  updCMReadout();
+}
+function moveWheel(e,c,n){
+  const r=c.getBoundingClientRect(),cx=c.width/2,cy=c.height/2;
+  const mx=(e.clientX-r.left)*(c.width/r.width)-cx,my=(e.clientY-r.top)*(c.height/r.height)-cy;
+  const s=Math.min(1,Math.hypot(mx,my)/(cx-5)),h=((Math.atan2(my,mx)/(Math.PI*2))+1)%1;
+  S.cgWheels[n]={h:h*360,s};drawWheel(c,S.cgWheels[n]);updWheelReadout(n);schedRender(true);
+  // clear any active grade preset
+  document.querySelectorAll('.cg-preset').forEach(b=>b.classList.remove('on'));
+}
+function drawWheel(c,st){
+  const ctx=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2,R=cx-2;
+  ctx.clearRect(0,0,W,H);
+  // hue ring
+  for(let a=0;a<360;a++){
+    const a1=(a-1)*Math.PI/180,a2=(a+1.5)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a1,a2);ctx.closePath();
+    ctx.fillStyle=`hsl(${a},80%,52%)`;ctx.fill();
+  }
+  // center fade to neutral dark
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  g.addColorStop(0,'rgba(22,22,30,0.92)');g.addColorStop(0.75,'rgba(22,22,30,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
+  // outer ring border
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+  // crosshair lines (subtle)
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.moveTo(cx,cy-R*.5);ctx.lineTo(cx,cy+R*.5);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-R*.5,cy);ctx.lineTo(cx+R*.5,cy);ctx.stroke();
+  // dot
+  if(st.s>0.005){
+    const hR=(st.h/360)*Math.PI*2;
+    const hx=cx+Math.cos(hR)*st.s*(R-5),hy=cy+Math.sin(hR)*st.s*(R-5);
+    // shadow
+    ctx.beginPath();ctx.arc(hx,hy,6,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fill();
+    // dot fill — colored
+    const dotColor=`hsl(${st.h},75%,55%)`;
+    ctx.beginPath();ctx.arc(hx,hy,4.5,0,Math.PI*2);ctx.fillStyle=dotColor;ctx.fill();
+    ctx.strokeStyle='rgba(240,232,220,0.9)';ctx.lineWidth=1.5;ctx.stroke();
+  } else {
+    // neutral center dot
+    ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fill();
+  }
+}
+function updWheelReadout(n){
+  const w=S.cgWheels[n],sw=document.getElementById(`cg-swatch-${n}`),vl=document.getElementById(`cg-vals-${n}`);
+  if(!sw||!vl)return;
+  if(w.s<0.01){sw.style.background='rgba(255,255,255,0.1)';vl.textContent='—';vl.className='cg-vals';return;}
+  sw.style.background=`hsl(${Math.round(w.h)},72%,52%)`;
+  vl.textContent=`${Math.round(w.h)}° ${Math.round(w.s*100)}%`;
+  vl.className='cg-vals active';
+}
+function updAllWheelReadouts(){['shadows','midtones','highlights'].forEach(n=>updWheelReadout(n));}
+function resetWheel(n){S.cgWheels[n]={h:0,s:0};const c=document.getElementById(`cg-${n}`);if(c)drawWheel(c,{h:0,s:0});updWheelReadout(n);schedRender();addHist(`Reset CG ${n}`);schedAutoSave();}
+function resetAllWheels(){
+  ['shadows','midtones','highlights'].forEach(n=>{S.cgWheels[n]={h:0,s:0};const c=document.getElementById(`cg-${n}`);if(c)drawWheel(c,{h:0,s:0});updWheelReadout(n);});
+  const p=gp();if(p){['cgShadLum','cgMidLum','cgHiLum','cgBlend','cgBalance'].forEach(k=>{p.edits[k]=k==='cgBlend'?50:0;});syncSliders();}
+  document.querySelectorAll('.cg-preset').forEach(b=>b.classList.remove('on'));
+  schedRender();addHist('Reset Color Grading');schedAutoSave();showToast('Color grading reset','↺');
+}
+function applyCGGrade(g){
+  const p=gp();if(!p)return;
+  S.cgWheels.shadows={...g.s};S.cgWheels.midtones={...g.m};S.cgWheels.highlights={...g.hi};
+  ['shadows','midtones','highlights'].forEach((n,i)=>{const c=document.getElementById(`cg-${n}`);if(c)drawWheel(c,S.cgWheels[n]);updWheelReadout(n);});
+  if(g.lumS!==undefined){p.edits.cgShadLum=g.lumS||0;p.edits.cgHiLum=g.lumH||0;}
+  syncSliders();schedRender();addHist(`Grade: ${g.name}`);schedAutoSave();showToast(`"${g.name}" grade applied`,'🎨');
+  document.querySelectorAll('.cg-preset').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`cgp-${g.id}`)?.classList.add('on');
+}
+
+/* ── CHANNEL MIXER READOUT ── */
+function updCMReadout(){
+  const p=gp();if(!p)return;
+  const e=p.edits;
+  const sumR=e.cmRR+e.cmRG+e.cmRB,sumG=e.cmGR+e.cmGG+e.cmGB,sumB=e.cmBR+e.cmBG+e.cmBB;
+  function fmt(v){const s=Math.round(v);return (s>0?'+':'')+s;}
+  const rEl=document.getElementById('cm-sum-r'),gEl=document.getElementById('cm-sum-g'),bEl=document.getElementById('cm-sum-b');
+  if(rEl)rEl.textContent=fmt(sumR);if(gEl)gEl.textContent=fmt(sumG);if(bEl)bEl.textContent=fmt(sumB);
+}
+
+/* ── HSL RESET HELPERS ── */
+function resetHSLChannel(){
+  const p=gp();if(!p)return;
+  const ch=_hslCh;p.hsl[ch]={hue:0,sat:0,lum:0};
+  ['hue','sat','lum'].forEach(k=>{document.getElementById(`hsl-${k}`).value=0;const e2=document.getElementById(`sv-hsl-${k}`);e2.textContent=0;e2.className='sl-val';});
+  schedRender(true);addHist(`Reset HSL ${ch}`);schedAutoSave();
+}
+function resetAllHSL(){
+  const p=gp();if(!p)return;
+  HSL_CHS.forEach(c=>{p.hsl[c]={hue:0,sat:0,lum:0};});
+  setHSLCh(_hslCh,document.querySelector('.hsl-tab.on'));
+  schedRender();addHist('Reset All HSL');schedAutoSave();showToast('All HSL reset','↺');
+}
+
+/* ── HSL ── */
+let _hslCh='R';
+function setHSLCh(ch,el){
+  _hslCh=ch;document.querySelectorAll('.hsl-tab').forEach(b=>b.classList.remove('on'));el&&el.classList.add('on');
+  const p=gp();if(!p)return;const h=p.hsl[ch]||{hue:0,sat:0,lum:0};
+  ['hue','sat','lum'].forEach(k=>{document.getElementById(`hsl-${k}`).value=h[k];const e2=document.getElementById(`sv-hsl-${k}`);e2.textContent=h[k];e2.className='sl-val'+(h[k]!==0?' changed':'');});
+}
+function onHSL(key,inp){
+  const p=gp();if(!p)return;const v=parseFloat(inp.value);
+  if(!p.hsl[_hslCh])p.hsl[_hslCh]={hue:0,sat:0,lum:0};p.hsl[_hslCh][key]=v;
+  const el=document.getElementById(`sv-hsl-${key}`);if(el){el.textContent=v;el.className='sl-val'+(v!==0?' changed':'');}
+  schedRender(true);clearTimeout(window._ht);window._ht=setTimeout(()=>{addHist(`HSL ${_hslCh} ${key}`);schedAutoSave();},600);
+}
+function resetHSL(key){
+  const p=gp();if(!p)return;if(!p.hsl[_hslCh])p.hsl[_hslCh]={hue:0,sat:0,lum:0};
+  p.hsl[_hslCh][key]=0;document.getElementById(`hsl-${key}`).value=0;
+  const el=document.getElementById(`sv-hsl-${key}`);if(el){el.textContent=0;el.className='sl-val';}schedRender(true);
+}
+
+/* ── SLIDERS ── */
+let _slT=null;
+function onSl(inp){
+  const p=gp();if(!p)return;const key=inp.dataset.key;const v=parseFloat(inp.value);p.edits[key]=v;
+  const el=document.getElementById(`sv-${key}`);
+  if(el){el.textContent=(key==='exposure'||key==='shpRad')?v.toFixed(1):Math.round(v);el.className='sl-val'+(v!==(DEF[key]??0)?' changed':'');}
+  schedRender(true);clearTimeout(_slT);_slT=setTimeout(()=>{addHist(`${key}: ${el?el.textContent:v}`);schedAutoSave();updateFsThumb();},700);
+}
+function resetSl(key){
+  const p=gp();if(!p)return;const def=DEF[key]??0;p.edits[key]=def;
+  const inp=document.querySelector(`[data-key="${key}"]`);if(inp)inp.value=def;
+  const el=document.getElementById(`sv-${key}`);if(el){el.textContent=(key==='exposure'||key==='shpRad')?parseFloat(def).toFixed(1):def;el.className='sl-val';}
+  schedRender(true);addHist(`Reset ${key}`);schedAutoSave();
+}
+function syncSliders(){
+  const p=gp();if(!p)return;
+  const LIGHT_KEYS=['exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze'];
+  Object.keys(DEF).forEach(k=>{
+    const inp=document.querySelector(`[data-key="${k}"]`),el=document.getElementById(`sv-${k}`),v=p.edits[k]??DEF[k];
+    if(inp)inp.value=v;
+    const fmt=(k==='exposure'||k==='shpRad')?parseFloat(v).toFixed(1):Math.round(v);
+    const cls='sl-val'+(v!==(DEF[k]??0)?' changed':'');
+    if(el){el.textContent=fmt;el.className=cls;}
+    // also sync light tab value displays
+    if(LIGHT_KEYS.includes(k)){const lvl=document.getElementById('lvl-'+k);if(lvl){lvl.textContent=fmt;lvl.className='lt-sl-val'+(v!==(DEF[k]??0)?' changed':'');}}
+  });
+  // sync light tab range inputs separately (they share data-key with basic tab but querySelector only finds first)
+  if(document.getElementById('tab-light')){
+    LIGHT_KEYS.forEach(k=>{
+      const v=p.edits[k]??DEF[k];
+      document.querySelectorAll(`[data-key="${k}"]`).forEach(inp=>inp.value=v);
+    });
+  }
+  drawLightPreview();
+}
+
+/* ── WHITE BALANCE ── */
+function applyWB(t){
+  const p=gp();if(!p)return;
+  const wbs={auto:[0,0],daylight:[10,5],cloudy:[25,8],shade:[40,12],tungsten:[-65,-10],fluor:[-30,15]};
+  const[temp,tint]=wbs[t]||[0,0];p.edits.temperature=temp;p.edits.tint=tint;
+  syncSliders();schedRender(true);addHist(`WB: ${t}`);schedAutoSave();
+}
+
+/* ── CHANNEL MIXER ── */
+function resetMixer(){
+  const p=gp();if(!p)return;
+  ['cmRR','cmGG','cmBB'].forEach(k=>p.edits[k]=100);['cmRG','cmRB','cmGR','cmGB','cmBR','cmBG'].forEach(k=>p.edits[k]=0);
+  syncSliders();schedRender(true);addHist('Reset Mixer');
+}
+
+/* ── PRESETS ── */
+const PRESETS=[
+  {id:'none',name:'— None —',e:{}},
+  {id:'vivid',name:'Vivid',e:{contrast:25,saturation:35,vibrance:20,clarity:15,highlights:-10}},
+  {id:'matte',name:'Matte',e:{contrast:-20,blacks:25,highlights:-15,saturation:-12}},
+  {id:'bw',name:'B & W',e:{saturation:-100,contrast:22,clarity:15}},
+  {id:'fade',name:'Fade',e:{blacks:28,contrast:-20,highlights:-20,saturation:-14,exposure:0.3}},
+  {id:'warm',name:'Warm',e:{temperature:40,exposure:0.15,saturation:8}},
+  {id:'cool',name:'Cool',e:{temperature:-40,tint:10,saturation:6}},
+  {id:'chrome',name:'Chrome',e:{contrast:28,saturation:22,highlights:-22,shadows:18,clarity:8}},
+  {id:'moody',name:'Moody',e:{contrast:35,shadows:-35,highlights:-20,saturation:-12,blacks:-8}},
+  {id:'golden',name:'Golden',e:{temperature:45,contrast:10,highlights:-20,saturation:12,vibrance:15}},
+  {id:'cinema',name:'Film',e:{contrast:18,saturation:-8,blacks:14,highlights:-14,temperature:8}},
+  {id:'haze',name:'Haze',e:{dehaze:-40,highlights:20,whites:15,saturation:-5,exposure:0.3}},
+];
+function initPresets(){
+  const g=document.getElementById('preset-grid');if(!g)return;
+  PRESETS.forEach(pr=>{const b=document.createElement('button');b.className='preset-card';b.id=`preset-${pr.id}`;b.textContent=pr.name;b.onclick=()=>applyPreset(pr);g.appendChild(b);});
+}
+function applyPreset(pr){
+  const p=gp();if(!p)return;if(pr.id==='none'){resetAll();return;}
+  p.edits={...DEF,...pr.e};
+  document.querySelectorAll('.preset-card').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`preset-${pr.id}`)?.classList.add('on');
+  syncSliders();schedRender();addHist(`Preset: ${pr.name}`);schedAutoSave();showToast(`"${pr.name}" applied`,'✨');
+}
+
+/* ── RESET ALL ── */
+function resetAll(){
+  const p=gp();if(!p)return;
+  p.edits={...DEF};
+  S.curves={lum:[{x:0,y:0},{x:255,y:255}],r:[{x:0,y:0},{x:255,y:255}],g:[{x:0,y:0},{x:255,y:255}],b:[{x:0,y:0},{x:255,y:255}]};
+  S.cgWheels={shadows:{h:0,s:0},midtones:{h:0,s:0},highlights:{h:0,s:0}};
+  ['shadows','midtones','highlights'].forEach(n=>{const c=document.getElementById(`cg-${n}`);if(c)drawWheel(c,{h:0,s:0});updWheelReadout(n);});
+  document.querySelectorAll('.preset-card,.cg-preset').forEach(b=>b.classList.remove('on'));
+  syncSliders();drawCurve();updCMReadout();schedRender();addHist('Reset All');schedAutoSave();showToast('All edits reset','↺');
+}
+
+/* ── EXPORT ── */
+function exportCurrent(){
+  const p=gp();if(!p){showToast('No photo selected','⚠');return;}
+  showToast('Exporting full resolution…','⏳');
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{
+    try{
+      // Always export from full-res url, not proxy
+      const c=applyPixels(img,p);
+      if(!c){showToast('Export failed','✕');return;}
+      const a=document.createElement('a');
+      a.href=c.toDataURL('image/jpeg',0.96);
+      a.download=`${p.name.replace(/\.[^.]+$/,'')}_vdd.jpg`;
+      a.click();
+      showToast(`Exported ${p.width}×${p.height}px`,'↓');
+    }catch(err){showToast('Export error: '+err.message,'✕');}
+  };
+  img.onerror=()=>showToast('Failed to load image for export','✕');
+  img.src=p.url; // always full-res for export
+}
+
+/* ── CROP ── */
+let _crop=null,_cdrag=null;
+function toggleCrop(){
+  const ov=document.getElementById('crop-ov'),p=gp();if(!p){showToast('Select a photo first','⚠');return;}
+  if(ov.classList.contains('on')){cancelCrop();return;}
+  if(S.split)toggleSplit();
+  ov.classList.add('on');document.getElementById('tool-crop').classList.add('on');
+  const wrap=document.getElementById('pdwrap'),img=document.getElementById('pd');
+  const wr=wrap.getBoundingClientRect(),ir=img.getBoundingClientRect();
+  const pad=Math.min(28,ir.width*.1);
+  _crop={x:ir.left-wr.left+pad,y:ir.top-wr.top+pad,w:ir.width-pad*2,h:ir.height-pad*2,ir,wr};
+  updCropBox();showToast('Drag handles to crop','✂');
+}
+function updCropBox(){if(!_crop)return;const b=document.getElementById('crop-box');b.style.left=_crop.x+'px';b.style.top=_crop.y+'px';b.style.width=_crop.w+'px';b.style.height=_crop.h+'px';}
+function cancelCrop(){document.getElementById('crop-ov').classList.remove('on');document.getElementById('tool-crop').classList.remove('on');_crop=null;_cdrag=null;}
+function applyCrop(){
+  const p=gp();if(!p||!_crop)return;
+  const scX=p.width/_crop.ir.width,scY=p.height/_crop.ir.height;
+  const cx=Math.max(0,(_crop.x-(_crop.ir.left-_crop.wr.left))*scX),cy=Math.max(0,(_crop.y-(_crop.ir.top-_crop.wr.top))*scY);
+  const cw=Math.min(p.width-cx,_crop.w*scX),ch=Math.min(p.height-cy,_crop.h*scY);
+  if(cw<10||ch<10){showToast('Too small','⚠');return;}
+  const src=new Image();src.onload=()=>{
+    const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);
+    c.getContext('2d').drawImage(src,Math.round(cx),Math.round(cy),Math.round(cw),Math.round(ch),0,0,Math.round(cw),Math.round(ch));
+    p.url=c.toDataURL('image/jpeg',.96);p.width=Math.round(cw);p.height=Math.round(ch);
+    cancelCrop();const di=document.getElementById('pd');di.src=p.url;di.dataset.pid='';di.onload=()=>schedRender();
+    addHist('Crop applied');showToast('Crop applied','✂');schedAutoSave();renderGrid();
+  };src.src=p.url;
+}
+(()=>{
+  const ov=document.getElementById('crop-ov');let sX,sY,sS;
+  ov.addEventListener('mousedown',e=>{if(!_crop)return;const b=document.getElementById('crop-box');const h=[...b.querySelectorAll('.ch')].find(x=>x===e.target);if(h){_cdrag=h.className.split(' ').find(c=>['nw','n','ne','e','se','s','sw','w'].includes(c));}else if(e.target===b||e.target===ov){_cdrag=e.target===b?'move':null;}else _cdrag=null;if(!_cdrag)return;sX=e.clientX;sY=e.clientY;sS={..._crop};e.preventDefault();});
+  document.addEventListener('mousemove',e=>{if(!_cdrag||!_crop)return;const dx=e.clientX-sX,dy=e.clientY-sY,M=28;if(_cdrag==='move'){_crop.x=sS.x+dx;_crop.y=sS.y+dy;}else if(_cdrag==='se'){_crop.w=Math.max(M,sS.w+dx);_crop.h=Math.max(M,sS.h+dy);}else if(_cdrag==='sw'){_crop.x=sS.x+dx;_crop.w=Math.max(M,sS.w-dx);_crop.h=Math.max(M,sS.h+dy);}else if(_cdrag==='ne'){_crop.w=Math.max(M,sS.w+dx);_crop.y=sS.y+dy;_crop.h=Math.max(M,sS.h-dy);}else if(_cdrag==='nw'){_crop.x=sS.x+dx;_crop.y=sS.y+dy;_crop.w=Math.max(M,sS.w-dx);_crop.h=Math.max(M,sS.h-dy);}else if(_cdrag==='n'){_crop.y=sS.y+dy;_crop.h=Math.max(M,sS.h-dy);}else if(_cdrag==='s'){_crop.h=Math.max(M,sS.h+dy);}else if(_cdrag==='e'){_crop.w=Math.max(M,sS.w+dx);}else if(_cdrag==='w'){_crop.x=sS.x+dx;_crop.w=Math.max(M,sS.w-dx);}updCropBox();});
+  document.addEventListener('mouseup',()=>{_cdrag=null;});
+})();
+
+/* ── SPLIT COMPARE ── */
+function toggleSplit(){
+  S.split=!S.split;const btn=document.getElementById('tool-cmp'),pw=document.getElementById('pdwrap'),sw=document.getElementById('split-wrap'),p=gp();
+  if(S.split&&p){if(_crop)cancelCrop();btn.classList.add('on');pw.style.display='none';sw.style.display='block';updateSplit();showToast('Drag divider to compare','◨');}
+  else{S.split=false;btn.classList.remove('on');sw.style.display='none';if(p)pw.style.display='block';}
+}
+function updateSplit(){
+  const p=gp();if(!p)return;
+  const sa=document.getElementById('split-after'),sb=document.getElementById('split-before');
+  if(_cache){sa.src=_cache.toDataURL();sa.style.filter='';}else{sa.src=p.url;sa.style.filter=editsCSS(p.edits);}
+  sb.src=p.url;sb.style.filter='none';
+  const area=document.getElementById('canvas-area'),aw=area.clientWidth-20,ah=area.clientHeight-80;
+  const asp=p.width/p.height;let sw2=aw,sh=aw/asp;if(sh>ah){sh=ah;sw2=sh*asp;}
+  const wrap=document.getElementById('split-wrap');wrap.style.width=sw2+'px';wrap.style.height=sh+'px';
+  sa.style.width=sw2+'px';sa.style.height=sh+'px';sb.style.width=sw2+'px';sb.style.height=sh+'px';
+  setSplitPos(50,100);
+}
+function setSplitPos(x,tot){const pct=Math.max(2,Math.min(98,tot?x/tot*100:x));document.getElementById('split-div').style.left=pct+'%';document.getElementById('split-bclip').style.width=pct+'%';}
+(()=>{let drag=false;const div=document.getElementById('split-div');div.addEventListener('mousedown',e=>{drag=true;e.preventDefault();});document.addEventListener('mousemove',e=>{if(!drag)return;const r=document.getElementById('split-wrap').getBoundingClientRect();setSplitPos(e.clientX-r.left,r.width);});document.addEventListener('mouseup',()=>{drag=false;});})();
+
+/* ── ZOOM ── */
+function toggleZoom(){S.zoom=!S.zoom;const img=document.getElementById('pd'),btn=document.getElementById('tool-zoom');if(S.zoom){img.style.transform='scale(2)';img.style.cursor='zoom-out';btn.classList.add('on');}else{img.style.transform='';img.style.cursor='';btn.classList.remove('on');}document.getElementById('ci-zoom').textContent=S.zoom?'200%':'100%';}
+function setZM(mode){S.zoom=false;const img=document.getElementById('pd');img.style.transform='';img.style.cursor='';document.getElementById('tool-zoom').classList.remove('on');if(mode==='fill'){img.style.maxWidth='none';img.style.maxHeight='none';img.style.width='100%';img.style.height='100%';}else{img.style.maxWidth='100%';img.style.maxHeight='calc(100% - 70px)';img.style.width='';img.style.height='';}document.getElementById('tool-fit').classList.toggle('on',mode==='fit');document.getElementById('tool-fill').classList.toggle('on',mode==='fill');document.getElementById('ci-zoom').textContent='100%';}
+
+/* ── HISTORY ── */
+function addHist(label){const t=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'});S.histLog.unshift({label,time:t});if(S.histLog.length>50)S.histLog.pop();renderHist();}
+function renderHist(){const list=document.getElementById('hist-list');if(!list)return;list.innerHTML=S.histLog.length?S.histLog.map((h,i)=>`<div class="hi${i===0?' cur':''}"><div class="hi-label">${h.label}</div><div class="hi-time">${h.time}</div></div>`).join(''):'<div class="hist-empty">No edits yet</div>';}
+function clearHistory(){S.histLog=[];renderHist();}
+
+/* ── NAVIGATION ── */
+function navPhoto(dir){const arr=getFiltered(),idx=arr.findIndex(p=>p.id===S.selected),next=arr[(idx+dir+arr.length)%arr.length];if(next)selectPhoto(next.id);}
+
+/* ── PHOTO DISPLAY ── */
+function showPhoto(p){
+  const img=document.getElementById('pd'),pw=document.getElementById('pdwrap'),np=document.getElementById('no-photo'),info=document.getElementById('cvs-info');
+  if(!p){pw.style.display='none';np.style.display='flex';document.getElementById('split-wrap').style.display='none';info.style.display='none';return;}
+  pw.style.display='block';np.style.display='none';info.style.display='flex';
+  if(S.split)pw.style.display='none';
+
+  const proxyUrl=p.proxyUrl||p.url;
+
+  // Always reload if: different photo, or src was replaced by a render output (data: url from applyPixels)
+  const needsLoad = img.dataset.pid!==p.id || img.src.startsWith('data:') && !_cache;
+  if(needsLoad || img.dataset.pid!==p.id){
+    _cache=null;
+    img.style.filter=editsCSS(p.edits);
+    img.dataset.pid=p.id;
+    img.onload=()=>{img.style.filter=editsCSS(p.edits);schedRender();};
+    img.onerror=()=>console.warn('Failed to load photo proxy');
+    img.src=proxyUrl;
+  } else {
+    img.style.filter=editsCSS(p.edits);
+  }
+
+  document.getElementById('ci-name').textContent=p.name;
+  document.getElementById('ci-dims').textContent=`${p.width}×${p.height}`;
+}
+function updateFsThumb(){const strip=document.getElementById('filmstrip'),sel=strip.querySelector('.fs-thumb.on img'),p=gp();if(sel&&p&&_cache)sel.src=_cache.toDataURL();else if(sel&&p)sel.style.filter=editsCSS(p.edits);}
+
+/* ── GRID ── */
+const GS={sm:'repeat(auto-fill,minmax(126px,1fr))',md:'repeat(auto-fill,minmax(174px,1fr))',lg:'repeat(auto-fill,minmax(242px,1fr))'};
+let _gs='md';
+function setGS(s){_gs=s;document.getElementById('photo-grid').style.gridTemplateColumns=GS[s];document.querySelectorAll('.gs-btn').forEach((b,i)=>b.classList.toggle('on',['sm','md','lg'][i]===s));}
+function renderGrid(){
+  const grid=document.getElementById('photo-grid'),empty=document.getElementById('empty-state'),filtered=getFiltered();
+  grid.style.gridTemplateColumns=GS[_gs];document.getElementById('lib-count').textContent=`${filtered.length} photo${filtered.length!==1?'s':''}`;
+  if(!filtered.length){grid.innerHTML='';empty.style.display='flex';return;}
+  empty.style.display='none';grid.innerHTML='';
+  filtered.forEach((p,i)=>{
+    const card=document.createElement('div');card.className='thumb-card'+(S.selected===p.id&&!S.batchMode?' sel':'')+(S.batchSel.has(p.id)?' bsel':'');card.style.animationDelay=`${Math.min(i*22,260)}ms`;
+    const ed=isEd(p);
+    card.innerHTML=`<img src="${p.thumbUrl||p.proxyUrl||p.url}" alt="${p.name}" style="filter:${editsCSS(p.edits)}"><div class="thumb-ov"></div><div class="thumb-stars">${[1,2,3,4,5].map(s=>`<span class="t-star${p.stars>=s?' on':''}" onclick="tStarThumb(event,'${p.id}',${s})">${p.stars>=s?'★':'☆'}</span>`).join('')}</div>${p.flag?`<div class="thumb-flag ${p.flag}">${p.flag==='pick'?'P':'R'}</div>`:''}${ed?'<div class="thumb-edited"></div>':''}<div class="thumb-check" onclick="toggleBatch(event,'${p.id}')">${S.batchSel.has(p.id)?'✓':''}</div><div class="thumb-name">${p.name}</div>`;
+    card.onclick=e=>{if(e.target.classList.contains('t-star')||e.target.classList.contains('thumb-check'))return;if(S.batchMode||e.shiftKey){toggleBatch(e,p.id);return;}selectPhoto(p.id);};
+    card.ondblclick=()=>{if(!S.batchMode){selectPhoto(p.id);switchView('develop');}};
+    grid.appendChild(card);
+  });
+}
+
+/* ── FILMSTRIP ── */
+function renderFilmstrip(){const strip=document.getElementById('filmstrip');strip.innerHTML='';S.photos.forEach(p=>{const t=document.createElement('div');t.className='fs-thumb'+(S.selected===p.id?' on':'');t.innerHTML=`<img src="${p.thumbUrl||p.proxyUrl||p.url}" style="filter:${editsCSS(p.edits)}">`;t.onclick=()=>selectPhoto(p.id);strip.appendChild(t);});strip.querySelector('.fs-thumb.on')?.scrollIntoView({block:'nearest',inline:'center'});}
+
+/* ── SIDEBAR COUNTS ── */
+function renderCounts(){const now=Date.now();document.getElementById('cnt-all').textContent=S.photos.length;document.getElementById('cnt-picks').textContent=S.photos.filter(p=>p.flag==='pick').length;document.getElementById('cnt-rej').textContent=S.photos.filter(p=>p.flag==='reject').length;document.getElementById('cnt-edited').textContent=S.photos.filter(p=>isEd(p)).length;document.getElementById('cnt-uned').textContent=S.photos.filter(p=>!isEd(p)).length;document.getElementById('cnt-5star').textContent=S.photos.filter(p=>p.stars===5).length;document.getElementById('cnt-recent').textContent=S.photos.filter(p=>now-p.imported<86400000*7).length;}
+function renderPhotoInfo(){
+  const panel=document.getElementById('photo-info'),p=gp();if(!p){panel.style.display='none';return;}panel.style.display='block';
+  document.getElementById('pi-name').textContent=p.name;const kb=p.size>0?(p.size/1024).toFixed(0)+'KB':'—';const date=new Date(p.imported).toLocaleDateString('en',{month:'short',day:'numeric'});document.getElementById('pi-sub').textContent=`${p.width}×${p.height} · ${kb} · ${date}`;
+  document.getElementById('fb-pick').className='flag-btn'+(p.flag==='pick'?' pick-on':'');document.getElementById('fb-rej').className='flag-btn'+(p.flag==='reject'?' rej-on':'');
+  document.querySelectorAll('#stars-row .star').forEach((s,i)=>s.className='star'+(p.stars>i?' on':''));
+  const eb=document.getElementById('exif-blk'),eg=document.getElementById('exif-grid');
+  if(p.exif&&Object.keys(p.exif).length){eb.style.display='block';const rows=[['Shutter',p.exif.exposure],['Aperture',p.exif.fNumber],['ISO',p.exif.iso],['Focal',p.exif.focalLength]].filter(([,v])=>v);eg.innerHTML=rows.map(([l,v])=>`<div class="exif-item"><div class="el">${l}</div><div class="ev">${v}</div></div>`).join('');}else eb.style.display='none';
+}
+
+/* ── DEVELOP ── */
+function renderDevelop(){const p=gp();showPhoto(p);if(!p)return;syncSliders();renderHist();drawCurve();renderFilmstrip();schedHisto();setHSLCh(_hslCh,document.querySelector('.hsl-tab.on'));updAllWheelReadouts();updCMReadout();drawLightPreview();if(document.getElementById('tab-light')?.style.display!=='none')drawLightCurve();}
+function setPRTab(tab,el){S.prTab=tab;document.querySelectorAll('.pr-tab').forEach(b=>b.classList.remove('on'));el&&el.classList.add('on');['basic','light','color','tone','detail','effects','calib'].forEach(t=>{const d=document.getElementById(`tab-${t}`);if(d)d.style.display=t===tab?'block':'none';});if(tab==='light')drawLightCurve();}
+function togglePRS(head){const b=head.nextElementSibling,a=head.querySelector('.prs-arr');a.classList.toggle('open',b.classList.toggle('shut'));}
+
+/* ── SELECTION / FLAGS / STARS ── */
+function selectPhoto(id){
+  S.selected=id;S.split=false;S.zoom=false;_cache=null;
+  document.getElementById('split-wrap').style.display='none';
+  document.getElementById('tool-cmp').classList.remove('on');
+  document.getElementById('pdwrap').style.display='block';
+  const img=document.getElementById('pd');
+  img.style.transform='';img.style.filter='';
+  img.dataset.pid=''; // always force reload on next showPhoto call
+  renderPhotoInfo();renderCounts();renderGrid();
+  if(S.view==='develop')renderDevelop();
+}
+function setFilter(f,el){S.filter=f;document.querySelectorAll('.filt').forEach(b=>b.classList.remove('on'));el&&el.classList.add('on');const titles={all:'All Photos',pick:'Picks',reject:'Rejected',edited:'Edited',unedited:'Unedited','5star':'5-Star',recent:'Recent (7d)'};document.getElementById('lib-title').textContent=titles[f]||'Photos';renderGrid();renderCounts();}
+function toggleFlag(flag){const p=gp();if(!p)return;p.flag=p.flag===flag?null:flag;renderPhotoInfo();renderCounts();renderGrid();showToast(p.flag?`Marked as ${p.flag}`:'Flag cleared',p.flag==='pick'?'✓':p.flag==='reject'?'✕':'🏳');schedAutoSave();}
+function setStar(s){const p=gp();if(!p)return;p.stars=p.stars===s?0:s;renderPhotoInfo();renderCounts();renderGrid();schedAutoSave();}
+function hoverStar(s){document.querySelectorAll('#stars-row .star').forEach((el,i)=>el.className='star'+(i<s?' hov':''));}
+function unhoverStar(){const p=gp();document.querySelectorAll('#stars-row .star').forEach((el,i)=>el.className='star'+((p&&p.stars>i)?' on':''));}
+function tStarThumb(e,id,s){e.stopPropagation();const p=S.photos.find(x=>x.id===id);if(p){p.stars=p.stars===s?0:s;}renderGrid();renderCounts();schedAutoSave();}
+
+/* ── BATCH ── */
+function toggleBatchMode(){S.batchMode=!S.batchMode;const btn=document.getElementById('batch-mode-btn');if(S.batchMode){btn.style.background='var(--accent-dim)';btn.style.color='var(--accent)';}else{btn.style.background='';btn.style.color='';S.batchSel.clear();}updBatchBar();renderGrid();}
+function toggleBatch(e,id){if(e)e.stopPropagation();if(S.batchSel.has(id))S.batchSel.delete(id);else S.batchSel.add(id);updBatchBar();renderGrid();}
+function updBatchBar(){const bar=document.getElementById('batch-bar');if(S.batchSel.size>0){bar.classList.add('show');document.getElementById('batch-count').textContent=`${S.batchSel.size} selected`;}else bar.classList.remove('show');}
+function clearBatch(){S.batchSel.clear();S.batchMode=false;document.getElementById('batch-mode-btn').style.background='';document.getElementById('batch-mode-btn').style.color='';updBatchBar();renderGrid();}
+function batchOp(op){const ids=[...S.batchSel];ids.forEach(id=>{const p=S.photos.find(x=>x.id===id);if(!p)return;if(op==='pick')p.flag='pick';else if(op==='reject')p.flag='reject';else if(op==='star5')p.stars=5;else if(op==='delete'){S.photos=S.photos.filter(x=>x.id!==id);if(S.selected===id)S.selected=S.photos[0]?.id||null;}});clearBatch();renderGrid();renderCounts();schedAutoSave();showToast(`Done (${ids.length})`,'✓');}
+function batchExport(){const ids=[...S.batchSel];let done=0;ids.forEach(id=>{const p=S.photos.find(x=>x.id===id);if(!p)return;const img=new Image();img.onload=()=>{const c=applyPixels(img,p);if(!c)return;const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.95);a.download=`${p.name.replace(/\.[^.]+$/,'')}_vdd.jpg`;a.click();done++;if(done===ids.length)showToast(`Exported ${done}`,'↓');};img.src=p.url;});clearBatch();}
+
+/* ── VIEWS ── */
+function switchView(v){S.view=v;document.getElementById('view-library').className='view '+(v==='library'?'view-in':'view-out');document.getElementById('view-develop').className='view '+(v==='develop'?'view-in':'view-out');document.getElementById('btn-lib').classList.toggle('on',v==='library');document.getElementById('btn-dev').classList.toggle('on',v==='develop');if(v==='develop')renderDevelop();}
+function toggleSS(head){const b=head.nextElementSibling,a=head.querySelector('.ss-arr');a.classList.toggle('open',!b.classList.toggle('shut'));}
+
+/* ── IMPORT ── */
+// Downscale a loaded image to maxDim on longest side, return dataURL
+function downscale(img,maxDim,quality=0.88){
+  const W=img.naturalWidth,H=img.naturalHeight;
+  if(W<=maxDim&&H<=maxDim)return null; // no downscale needed
+  const scale=maxDim/Math.max(W,H);
+  const nw=Math.round(W*scale),nh=Math.round(H*scale);
+  const c=document.createElement('canvas');c.width=nw;c.height=nh;
+  c.getContext('2d').drawImage(img,0,0,nw,nh);
+  return c.toDataURL('image/jpeg',quality);
+}
+
+function makeThumb(img,maxDim=320){
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const scale=maxDim/Math.max(W,H);
+  const nw=Math.max(1,Math.round(W*scale)),nh=Math.max(1,Math.round(H*scale));
+  const c=document.createElement('canvas');c.width=nw;c.height=nh;
+  c.getContext('2d').drawImage(img,0,0,nw,nh);
+  return c.toDataURL('image/jpeg',0.80);
+}
+
+function importFiles(files){
+  if(!files||!files.length)return;
+  const validFiles=Array.from(files).filter(f=>f.type.startsWith('image/'));
+  if(!validFiles.length)return;
+  let n=0,total=validFiles.length;
+  showToast(`Importing ${total} photo${total>1?'s':''}…`,'📷');
+
+  validFiles.forEach(f=>{
+    // Use createObjectURL instead of readAsDataURL — much faster, no base64 overhead
+    const objURL=URL.createObjectURL(f);
+    const img=new Image();
+    img.onload=()=>{
+      const W=img.naturalWidth,H=img.naturalHeight;
+      // Generate proxy (for editing — max 2048px)
+      const proxyUrl=downscale(img,MAX_PROXY,0.92)||objURL;
+      // Generate thumb (for grid/filmstrip — max 320px)
+      const thumbUrl=makeThumb(img,320);
+      // For storage: if image is small enough keep original, else store proxy
+      // We always store the full image as url for export quality
+      const reader=new FileReader();
+      reader.onload=re=>{
+        const fullUrl=re.target.result;
+        URL.revokeObjectURL(objURL); // free memory
+        const p={
+          id:`p_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+          name:f.name,
+          url:fullUrl,       // full-res for export
+          proxyUrl,          // downscaled for editing display
+          thumbUrl,          // tiny for grid/filmstrip
+          edits:{...DEF},hsl:mkHSL(),
+          flag:null,stars:0,
+          width:W,height:H,
+          imported:Date.now(),size:f.size,exif:null
+        };
+        S.photos.unshift(p);
+        readEXIF(f,p);
+        n++;
+        renderGrid();renderCounts();
+        if(!S.selected){S.selected=p.id;renderPhotoInfo();}
+        if(n===total){
+          showToast(`Imported ${total} photo${total>1?'s':''}`,'✓');
+          schedAutoSave();
+        }
+      };
+      reader.onerror=()=>{URL.revokeObjectURL(objURL);n++;};
+      reader.readAsDataURL(f);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(objURL);n++;showToast(`Failed: ${f.name}`,'⚠');};
+    img.src=objURL;
+  });
+}
+
+/* ── EXIF ── */
+function readEXIF(file,photo){const reader=new FileReader();reader.onload=e=>{try{const buf=e.target.result,view=new DataView(buf);if(view.getUint16(0)!==0xFFD8)return;let off=2;while(off<buf.byteLength-4){const mk=view.getUint16(off);off+=2;if(mk===0xFFDA)break;const sl=view.getUint16(off);if(mk===0xFFE1){const hdr=String.fromCharCode(...new Uint8Array(buf,off+2,4));if(hdr==='Exif')parseIFD(view,off+8,photo);}off+=sl;}}catch(e){}renderPhotoInfo();};try{reader.readAsArrayBuffer(file.slice(0,65536));}catch(e){}}
+function parseIFD(view,start,photo){try{const le=view.getUint16(start)===0x4949,ifd=start+view.getUint32(start+4,le),n=view.getUint16(ifd,le),tags={};for(let i=0;i<n;i++){const off=ifd+2+i*12,tag=view.getUint16(off,le),type=view.getUint16(off+2,le);let val;try{if(type===3&&view.getUint32(off+4,le)===1)val=view.getUint16(off+8,le);else if(type===4&&view.getUint32(off+4,le)===1)val=view.getUint32(off+8,le);else if(type===5){const ro=start+view.getUint32(off+8,le);val=`${view.getUint32(ro,le)}/${view.getUint32(ro+4,le)}`;}}catch(e){}if(val!==undefined)tags[tag]=val;}const exif={};if(tags[0x829A]){const[n2,d]=String(tags[0x829A]).split('/').map(Number);if(d)exif.exposure=d>n2?`1/${Math.round(d/n2)}s`:`${n2/d}s`;}if(tags[0x829D]){const[n2,d]=String(tags[0x829D]).split('/').map(Number);if(d)exif.fNumber=`f/${(n2/d).toFixed(1)}`;}if(tags[0x8827])exif.iso=tags[0x8827];if(tags[0x920A]){const[n2,d]=String(tags[0x920A]).split('/').map(Number);if(d)exif.focalLength=`${Math.round(n2/d)}mm`;}if(Object.keys(exif).length)photo.exif=exif;}catch(e){}}
+
+/* ── INDEXEDDB ── */
+let _db=null;
+function openDB(){return new Promise((res,rej)=>{const req=indexedDB.open('VinciDeDago_v4',1);req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains('photos'))e.target.result.createObjectStore('photos',{keyPath:'id'});};req.onsuccess=e=>{_db=e.target.result;res(_db);};req.onerror=()=>rej(req.error);});}
+function dbSave(){if(!_db)return;setSave('saving');const tx=_db.transaction('photos','readwrite'),st=tx.objectStore('photos');st.clear();S.photos.filter(p=>!p.id.startsWith('demo_')).forEach(p=>{try{st.put(p);}catch(e){}});tx.oncomplete=()=>setSave('saved');tx.onerror=()=>setSave('err');}
+function dbLoad(){if(!_db)return Promise.resolve([]);return new Promise(res=>{try{const req=_db.transaction('photos','readonly').objectStore('photos').getAll();req.onsuccess=()=>res(req.result||[]);req.onerror=()=>res([]);}catch(e){res([]); }});}
+function setSave(st){const dot=document.getElementById('save-dot'),lbl=document.getElementById('save-lbl');if(!dot)return;dot.className='save-dot'+(st==='saving'?' saving':st==='err'?' err':'');lbl.textContent=st==='saving'?'Saving…':st==='err'?'Error':'Saved';}
+let _asT=null;function schedAutoSave(){clearTimeout(_asT);_asT=setTimeout(dbSave,1500);}
+
+/* ── DRAG & DROP ── */
+let _dc=0;
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('dragenter',e=>{e.preventDefault();_dc++;document.getElementById('drop-ov').classList.add('on');});
+document.addEventListener('dragleave',()=>{_dc--;if(_dc<=0){_dc=0;document.getElementById('drop-ov').classList.remove('on');}});
+document.addEventListener('drop',e=>{e.preventDefault();_dc=0;document.getElementById('drop-ov').classList.remove('on');importFiles(e.dataTransfer.files);});
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement.tagName.toLowerCase();if(tag==='input'||tag==='textarea')return;
+  if(e.ctrlKey||e.metaKey){if(e.key==='a'){e.preventDefault();if(!S.batchMode)toggleBatchMode();getFiltered().forEach(p=>S.batchSel.add(p.id));updBatchBar();renderGrid();}return;}
+  switch(e.key){
+    case'l':case'L':switchView('library');break;case'd':case'D':if(S.selected)switchView('develop');break;
+    case'ArrowLeft':navPhoto(-1);break;case'ArrowRight':navPhoto(1);break;
+    case'p':case'P':toggleFlag('pick');break;case'x':case'X':toggleFlag('reject');break;
+    case'0':setStar(0);break;case'1':setStar(1);break;case'2':setStar(2);break;case'3':setStar(3);break;case'4':setStar(4);break;case'5':setStar(5);break;
+    case'r':case'R':if(S.view==='develop')resetAll();break;
+    case'\\':toggleSplit();break;case'c':case'C':if(S.view==='develop')toggleCrop();break;case'z':case'Z':if(S.view==='develop')toggleZoom();break;
+    case'i':case'I':document.getElementById('file-input').click();break;case'e':case'E':exportCurrent();break;case'?':toggleShortcuts();break;
+    case'Delete':case'Backspace':if(S.batchSel.size)batchOp('delete');else if(S.selected&&S.view==='library'){S.batchSel.add(S.selected);batchOp('delete');}break;
+    case'Escape':if(document.getElementById('shortcuts-modal').classList.contains('on')){toggleShortcuts();break;}if(_crop){cancelCrop();break;}if(S.split){toggleSplit();break;}if(S.zoom){toggleZoom();break;}if(S.batchSel.size){clearBatch();break;}break;
+  }
+});
+function toggleShortcuts(){document.getElementById('shortcuts-modal').classList.toggle('on');}
+
+/* ── TOAST ── */
+function showToast(msg,ico='ℹ'){const w=document.getElementById('toast-wrap'),el=document.createElement('div');el.className='toast';el.innerHTML=`<span class="t-ico">${ico}</span><span>${msg}</span>`;w.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),220);},2500);}
+
+/* ── INIT ── */
+initPresets();initWheels();
+renderGrid();renderCounts();renderPhotoInfo();drawCurve();setGS('md');
+openDB().then(()=>dbLoad()).then(saved=>{
+  if(saved&&saved.length){
+    saved.forEach(p=>{
+      if(!p.hsl)p.hsl=mkHSL();
+      if(!p.edits)p.edits={...DEF};
+      if(!p.proxyUrl)p.proxyUrl=p.url;
+      if(!p.thumbUrl)p.thumbUrl=p.url;
+    });
+    S.photos=[...saved];
+    S.selected=S.photos[0].id;renderGrid();renderCounts();renderPhotoInfo();
+    showToast(`Loaded ${saved.length} saved photo${saved.length>1?'s':''}`,'💾');
+  }
+  setSave('saved');
+}).catch(()=>{document.getElementById('save-lbl').textContent='—';});
+showToast('Welcome to Vinci De Dago · Press ? for shortcuts','✦');
+</script>
+</body>
+</html>
